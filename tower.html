@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מגדל הבום</title>
+<meta name="description" content="בונים מגדל מתשובות נכונות — ובסוף מפוצצים אותו.">
+<meta property="og:title" content="מגדל הבום · משחקי לימוד">
+<meta property="og:description" content="בונים מגדל מתשובות נכונות — ובסוף מפוצצים אותו.">
+<meta property="og:image" content="https://eigenmodes.github.io/kids-games/icon-512.png">
+<meta property="og:url" content="https://eigenmodes.github.io/kids-games/tower.html">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3ece2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+#game{display:grid;gap:12px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:stretch}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.arena{position:relative;height:340px;border-radius:24px;background:linear-gradient(#e9f3ff,#f8fbff 70%);overflow:hidden;box-shadow:inset 3px 3px 8px rgba(150,122,92,.18),inset -3px -3px 8px rgba(255,255,255,.8)}
+@media(max-width:700px){.arena{height:320px}}
+.ground{position:absolute;inset-inline:0;bottom:0;height:28px;background:#9bd27a;box-shadow:inset 0 4px 0 #86c264}
+.blk{position:absolute;width:64px;height:46px;border-radius:10px;display:grid;place-items:center;font:600 24px/1 Fredoka,Rubik,system-ui,sans-serif;color:#fff;box-shadow:inset 3px 3px 5px rgba(255,255,255,.35),inset -4px -4px 6px rgba(0,0,0,.2),3px 4px 8px rgba(0,0,0,.18);will-change:transform}
+.blk.en{font-family:Andika,system-ui,sans-serif}
+.blk.new{animation:drop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes drop{from{transform:translateY(-260px) rotate(var(--r,0deg))}}
+.arena.wob .tw{animation:wob .5s}
+@keyframes wob{25%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+.tw{position:absolute;inset:0;transform-origin:50% 100%}
+.arena.shake{animation:shake2 .5s}
+@keyframes shake2{10%,50%,90%{transform:translate(-8px,4px)}30%,70%{transform:translate(8px,-4px)}}
+.kaboom{position:absolute;font-size:40px;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%) scale(.2);opacity:0}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none}
+.actor{position:absolute;font-size:72px;line-height:1;pointer-events:none}
+.bcount{position:absolute;color:var(--ink);top:10px;inset-inline-start:12px;padding:4px 12px;border-radius:12px;background:rgba(255,255,255,.8);font:600 18px Fredoka,Rubik,system-ui;font-variant-numeric:tabular-nums}
+.qbox{display:grid;gap:12px;align-content:start}
+.boomui{display:grid;gap:12px;justify-items:center;text-align:center}
+.boomui h2{margin:0}
+.dest{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dest button{width:88px;height:88px;border-radius:22px;font-size:48px}
+.dest button.on{box-shadow:inset 0 0 0 4px var(--accent)!important}
+.bigred{width:min(220px,56vw);aspect-ratio:1;border-radius:50%;font:600 44px Fredoka,Rubik,system-ui;color:#fff;background:radial-gradient(circle at 35% 30%,#ff6b6b,#dc2626 60%,#991b1b);box-shadow:0 12px 0 #7f1d1d,0 20px 30px rgba(127,29,29,.35),inset 0 6px 12px rgba(255,255,255,.35)}
+.bigred:active{transform:translateY(10px);box-shadow:0 2px 0 #7f1d1d,0 6px 12px rgba(127,29,29,.35),inset 0 6px 12px rgba(255,255,255,.35)}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>מגדל הבום</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2>על מה בונים היום?</h2>
+  <div class="topics" id="topics"></div>
+  <div class="tip">טיפ להורה: כל תשובה נכונה מוסיפה קובייה למגדל, וטעות רק מנדנדת אותו. בסוף בוחרים מי הורס את המגדל ולוחצים על הכפתור האדום. ככל שהמגדל גבוה יותר, הבום גדול יותר.</div>
+</section>
+<section data-v="game" id="game" class="card hide">
+  <div class="top"><button class="sm" id="gBack">חזרה</button><div class="prog"><i id="bar"></i></div><button class="sm" id="replay">להשמיע שוב</button></div>
+  <div class="split">
+    <div class="arena" id="arena"><div class="tw" id="tw"></div><div class="ground"></div><span class="bcount" id="cnt">0 קוביות</span></div>
+    <div>
+      <div class="qbox" id="qbox">
+        <p class="qtitle" id="qt"></p>
+        <div class="prompt" id="qp"></div>
+        <div class="opts" id="qo" style="--n:3"></div>
+        <p class="msg" id="qm" aria-live="polite"></p>
+      </div>
+      <div class="boomui hide" id="boomui">
+        <h2 id="bt">המגדל מוכן</h2>
+        <p style="margin:0;color:var(--ink2)">מי יהרוס אותו?</p>
+        <div class="dest" id="dest"><button data-d="rocket" class="on" aria-label="טיל">🚀</button><button data-d="dino" aria-label="דינוזאור">🦖</button><button data-d="hammer" aria-label="פטיש">🔨</button></div>
+        <button class="bigred" id="boom">בום!</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="players.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const COL=['#2b6cff','#e63946','#15803d','#8b5cf6','#c2410c','#0e7490','#d97706','#db2777'];
+const HE=[['א','🦁','אריה'],['ב','🍌','בננה'],['ג','🐪','גמל'],['ד','🐟','דג'],['ז','🦓','זברה'],['ח','🐱','חתול'],['כ','⚽','כדור'],['ל','🍋','לימון'],['מ','🔑','מפתח'],['נ','🐯','נמר'],['ס','🐴','סוס'],['ע','🌳','עץ'],['פ','🐘','פיל'],['צ','🐢','צב'],['ק','🐒','קוף'],['ר','🚂','רכבת'],['ש','☀️','שמש'],['ת','🍎','תפוח']];
+const EN=[['dog','🐶'],['cat','🐱'],['fish','🐟'],['bird','🐦'],['apple','🍎'],['banana','🍌'],['car','🚗'],['ball','⚽'],['sun','☀️'],['moon','🌙'],['tree','🌳'],['house','🏠'],['cake','🎂'],['hat','🧢'],['shoes','👟'],['star','⭐']];
+const CNT=['🍎','⭐','🐞','🎈','🚗','🐟'];
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const near=(ans,lo,hi)=>{const s=new Set([ans]);const c=shuffle([ans-1,ans+1,ans-2,ans+2,ans+3].filter(x=>x>=lo&&x<=hi));while(s.size<3&&c.length)s.add(c.shift());return shuffle([...s])};
+const TOP=[
+ {k:'math',t:'חשבון',s:'חיבור וחיסור עד 10',tone:'#2b6cff',gen(){
+   if(Math.random()<.55){const a=r(1,6),b=r(1,10-a),x=a+b;return{t:`${a} + ${b} = ?`,say:`${a} ועוד ${b}?`,ans:x,opts:near(x,0,12),lab:x}}
+   const a=r(3,10),b=r(1,a-1),x=a-b;return{t:`${a} − ${b} = ?`,say:`${a} פחות ${b}?`,ans:x,opts:near(x,0,10),lab:x}}},
+ {k:'count',t:'כמה יש?',s:'סופרים עד 10',tone:'#15803d',gen(){
+   const n=r(1,10),e=rnd(CNT);return{t:'כמה יש?',p:`<div class="row" style="max-width:340px;font-size:36px">${e.repeat(n)}</div>`,say:'כמה יש?',ans:n,opts:near(n,1,12),lab:n}}},
+ {k:'he',t:'אותיות',s:'במה מתחילה המילה?',tone:'#8b5cf6',gen(){
+   const w=rnd(HE),o=shuffle([w,...shuffle(HE.filter(x=>x!==w)).slice(0,2)]);return{t:'במה מתחילה המילה?',p:`<div class="em">${w[1]}</div>`,say:`במה מתחילה המילה ${w[2]}?`,ans:w[0],opts:o.map(x=>x[0]),lab:w[0]}}},
+ {k:'en',t:'English',s:'שומעים ובוחרים תמונה',tone:'#e63946',gen(){
+   const w=rnd(EN),o=shuffle([w,...shuffle(EN.filter(x=>x!==w)).slice(0,2)]);return{t:'שומעים ובוחרים תמונה',say:[[w[0],'en-US']],ans:w[1],opts:o.map(x=>x[1]),lab:w[1]}}}];
+let T=null,G=null,dest='rocket';
+
+function menu(){
+  $('topics').innerHTML=TOP.map((t,i)=>`<button class="mbtn" data-i="${i}" style="--tone:${t.tone}">${t.t}<small>${t.s}</small><i>${bestStars('tw'+t.k)}</i></button>`).join('');
+  show('menu');
+}
+function start(){
+  G={i:0,right:0,blocks:[],wrong:[],match:P.isMatch()};
+  if(G.match){P.startMatch();G.n=5*P.ids().length}else G.n=10;
+  Q.replay=start;
+  $('tw').innerHTML='';$('arena').querySelectorAll('.kaboom,.spark,.actor').forEach(e=>e.remove());
+  $('cnt').textContent='0 קוביות';$('qbox').classList.remove('hide');$('boomui').classList.add('hide');
+  show('game');next();
+}
+function next(){
+  if(G.i>=G.n)return ready();
+  G.pid=G.match?P.turnPid(G.i):P.soloPid();P.activePid=G.pid;G.tries=0;G.lock=0;
+  const q=G.q=T.gen();
+  $('bar').style.width=(G.i/G.n*100)+'%';
+  $('qt').textContent=q.t;$('qp').innerHTML=q.p||'';$('qm').textContent='';
+  $('qo').innerHTML=q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('');
+  const parts=Array.isArray(q.say)?q.say:[[q.say,'he-IL']];
+  if(G.match){P.bar(G.pid);talk([['התור של '+P.get(G.pid).name,'he-IL'],...parts])}else talk(parts);
+}
+// tower layout: 2 bricks per row, offset every other row
+function slot(i,w){const row=Math.floor(i/2),col=i%2,off=row%2?16:-16;return{x:w/2-68+col*72+off,y:28+row*48}}
+function addBlock(){
+  const i=G.blocks.length,w=$('arena').clientWidth,{x,y}=slot(i,w);
+  const p=G.match?P.get(G.pid):null,c=p?p.color:COL[i%COL.length];
+  const el=document.createElement('div');el.className='blk new'+(G.q.en?' en':'');el.textContent=G.q.lab;
+  const rot=(Math.random()*6-3).toFixed(1);el.style.cssText=`left:${x}px;bottom:${y}px;background:${c};--r:${rot}deg;transform:rotate(${rot}deg)`;
+  $('tw').appendChild(el);G.blocks.push(el);
+  $('cnt').textContent=G.blocks.length+(G.blocks.length===1?' קובייה':' קוביות');
+}
+function pick(btn){
+  if(G.lock||btn.classList.contains('bad'))return;
+  const q=G.q,v=q.opts[+btn.dataset.k];
+  if(String(v)===String(q.ans)){
+    btn.classList.add('good');beep(true);G.lock=1;
+    if(!G.tries){G.right++;addStar();if(G.match)P.point(G.pid)}
+    addBlock();$('qm').textContent=rnd(PRAISE);
+    setTimeout(()=>{G.i++;next()},1200);
+  }else{
+    btn.classList.add('bad');beep(false);if(!G.tries)G.wrong.push(q.t+' '+q.ans);G.tries++;
+    $('qm').textContent='אוי, המגדל מתנדנד — עוד ניסיון';
+    const a=$('arena');a.classList.remove('wob');void a.offsetWidth;a.classList.add('wob');
+  }
+}
+function ready(){
+  $('bar').style.width='100%';$('qbox').classList.add('hide');$('boomui').classList.remove('hide');
+  P.hideBar();
+  $('bt').textContent=G.blocks.length?`המגדל מוכן · ${G.blocks.length} קוביות`:'אין קוביות… אבל מותר לפוצץ את הדשא';
+  talk(G.blocks.length?'המגדל מוכן! מי יהרוס אותו? לוחצים על הכפתור האדום!':'בוא נפוצץ בכל זאת!');
+}
+
+// ---- the boom ----
+let AX;
+function boomSound(){
+  try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();const t=AX.currentTime;
+    const b=AX.createBuffer(1,AX.sampleRate*1.4,AX.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);
+    const s=AX.createBufferSource(),f=AX.createBiquadFilter(),g=AX.createGain();f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(120,t+1.2);g.gain.value=.9;s.buffer=b;s.connect(f).connect(g).connect(AX.destination);s.start(t);
+    const o=AX.createOscillator(),og=AX.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(30,t+.6);og.gain.setValueAtTime(.8,t);og.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(og).connect(AX.destination);o.start(t);o.stop(t+.7)}catch(e){}
+}
+function whoosh(){try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();const t=AX.currentTime,o=AX.createOscillator(),g=AX.createGain();o.type='sawtooth';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(900,t+.6);g.gain.setValueAtTime(.05,t);g.gain.linearRampToValueAtTime(.12,t+.55);g.gain.exponentialRampToValueAtTime(.001,t+.65);o.connect(g).connect(AX.destination);o.start(t);o.stop(t+.7)}catch(e){}}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function actor(cb){
+  const a=$('arena'),W=a.clientWidth,H=a.clientHeight,top=Math.max(40,H-28-Math.ceil(G.blocks.length/2)*48-40);
+  const el=document.createElement('div');el.className='actor';a.appendChild(el);
+  if(calm()||!el.animate){el.remove();return cb(W/2,H-80)}
+  whoosh();
+  if(dest==='rocket'){el.textContent='🚀';el.animate([{transform:`translate(${W+40}px,${top-60}px) rotate(-135deg)`},{transform:`translate(${W/2-36}px,${top+20}px) rotate(-135deg)`}],{duration:700,easing:'ease-in'}).onfinish=()=>{el.remove();cb(W/2,top+50)}}
+  else if(dest==='hammer'){el.textContent='🔨';el.animate([{transform:`translate(${W/2-20}px,-90px) rotate(-60deg)`},{transform:`translate(${W/2-20}px,${top-30}px) rotate(40deg)`}],{duration:600,easing:'cubic-bezier(.5,0,.9,.4)'}).onfinish=()=>{el.remove();cb(W/2,top+30)}}
+  else{el.textContent='🦖';el.style.fontSize='96px';el.animate([{transform:`translate(-120px,${H-28-100}px) scaleX(-1)`},{transform:`translate(${W/2-150}px,${H-28-110}px) scaleX(-1)`,offset:.5},{transform:`translate(${W/2-120}px,${H-28-100}px) scaleX(-1)`}],{duration:900,easing:'ease-in-out'}).onfinish=()=>{cb(W/2-40,H-90);setTimeout(()=>el.animate([{opacity:1},{opacity:0}],{duration:600}).onfinish=()=>el.remove(),900)}}
+}
+function explode(cx,cy){
+  const a=$('arena'),W=a.clientWidth,H=a.clientHeight;boomSound();
+  a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
+  const k=document.createElement('div');k.className='kaboom';k.textContent='💥';k.style.left=cx+'px';k.style.top=cy+'px';a.appendChild(k);
+  const big=1+G.blocks.length/4;
+  k.animate&&k.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:`translate(-50%,-50%) scale(${2+big})`,opacity:1,offset:.4},{transform:`translate(-50%,-50%) scale(${3+big})`,opacity:0}],{duration:900}).finished.then(()=>k.remove());
+  for(let i=0;i<24;i++){const s=document.createElement('div');s.className='spark';s.style.cssText=`left:${cx}px;top:${cy}px;background:${COL[i%COL.length]}`;a.appendChild(s);
+    const ang=Math.random()*Math.PI*2,d=60+Math.random()*120*big;s.animate&&s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px)`,opacity:0}],{duration:700+Math.random()*400,easing:'cubic-bezier(.2,.8,.4,1)'}).finished.then(()=>s.remove())}
+  // flying bricks
+  const ab=a.getBoundingClientRect();
+  const P2=G.blocks.map(el=>{const b=el.getBoundingClientRect();const x=b.left-ab.left,y=b.top-ab.top;const dx=x+32-cx,dy=y+23-cy,dist=Math.max(30,Math.hypot(dx,dy));const f=(500+Math.random()*300)*big/dist;
+    el.classList.remove('new');el.style.left='0';el.style.bottom='auto';el.style.top='0';return {el,x,y,vx:dx*f/60+(Math.random()*4-2),vy:dy*f/60-6-Math.random()*6,r:0,vr:Math.random()*30-15}});
+  if(calm()){P2.forEach(p=>p.el.animate&&p.el.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}));return}
+  const floor=H-28-46,start0=performance.now();let t0=start0;
+  (function step(t){
+    const dt=Math.min(32,t-t0)/16;t0=t;let moving=false;
+    P2.forEach(p=>{p.vy+=.9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+      if(p.y>floor){p.y=floor;p.vy*=-.45;p.vx*=.75;p.vr*=.6}
+      if(Math.abs(p.vy)>.6||Math.abs(p.vx)>.3)moving=true;
+      p.el.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`});
+    if(moving&&performance.now()-start0<3500)requestAnimationFrame(step);
+  })(t0);
+}
+function boom(){
+  $('boom').disabled=true;
+  actor((x,y)=>{explode(x,y);setTimeout(()=>{$('boom').disabled=false;finish()},2600)});
+}
+function finish(){
+  const mode=T.t;
+  if(G.match){P.finishMatch({game:'מגדל הבום',mode,key:'tw'+T.k,perPlayer:5,onAgain:start,onMenu:menu});return}
+  const st=G.right>=9?3:G.right>=6?2:1;saveBest('tw'+T.k,st);
+  P.record({game:'מגדל הבום',mode,key:'tw'+T.k,right:G.right,total:G.n,stars:st,wrong:G.wrong});
+  endScreen(st,`בנית מגדל של ${G.blocks.length} קוביות ופוצצת אותו · ${G.right} מתוך ${G.n} בניסיון ראשון`);
+}
+
+mountQuiz(menu);
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b){T=TOP[+b.dataset.i];start()}});
+$('qo').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(b)});
+$('dest').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dest=b.dataset.d;$('dest').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('boom').addEventListener('click',boom);
+$('replay').addEventListener('click',()=>G&&G.q&&talk(Array.isArray(G.q.say)?G.q.say:[[G.q.say,'he-IL']]));
+$('gBack').addEventListener('click',()=>{P.hideBar();menu()});
+menu();
+}
+</script>
+<link rel="stylesheet" href="clay.css">
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
