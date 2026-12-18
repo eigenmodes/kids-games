@@ -141,10 +141,12 @@
       draw();
       setTimeout(() => { const f = ov.querySelector('.pk-p.on') || ov.querySelector('.pk-p') || $q('#pkName'); f && f.focus(); }, 50);
     },
-    // ask once per page load, before the first game
+    // ask who is playing once per app session
     ready(cb) {
       const go = () => { P.paint(); cb && cb(); };
       if (window.NO_PICKER) return go();
+      // ask once each time the app is opened; moving between games keeps the same player(s)
+      if (S && S.ids && S.ids.some(id => P.get(id))) return go();
       P.pick(go);
     },
 
