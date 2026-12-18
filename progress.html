@@ -38,14 +38,17 @@ section.card+section.card,.grid2+section.card{margin-top:16px}
 .track{grid-column:1/-1;height:14px;border-radius:999px;background:var(--raised);box-shadow:inset 2px 2px 5px rgba(150,122,92,.3),inset -2px -2px 5px rgba(255,255,255,.9);overflow:hidden}
 .track i{display:block;height:100%;border-radius:999px;background:#f2a54a}
 .track i.lo{background:#e07a5f}.track i.hi{background:#4aa96c}
-.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:140px;direction:ltr}
-.day{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;text-align:center}
-.day span{align-self:end;border-radius:8px 8px 4px 4px;background:#f2a54a;min-height:4px}
-.day span.z{background:var(--raised)}
-.day small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
-.day small.t{color:var(--ink);font-weight:600}
-@media(max-width:480px){.days{gap:3px}.day:nth-child(even):not(:last-child) small{visibility:hidden}}
-.days-note{margin:8px 0 0;color:var(--ink2);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal .wd{text-align:center;font-size:14px;font-weight:500;color:var(--ink2)}
+.cal .c{aspect-ratio:1;max-height:96px;border-radius:16px;background:var(--raised);display:grid;grid-template-rows:auto 1fr;padding:6px 8px;box-shadow:inset 2px 2px 5px rgba(150,122,92,.18),inset -2px -2px 5px rgba(255,255,255,.8)}
+.cal .c small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .c b{align-self:center;justify-self:center;font:600 22px/1 Fredoka,Rubik,system-ui;font-variant-numeric:tabular-nums}
+.cal .c.l1{background:#fde2c4}.cal .c.l2{background:#f8c48c}.cal .c.l3{background:#f2a54a}
+.cal .c.today{box-shadow:inset 0 0 0 3px var(--accent)}
+.cal .c.fut{opacity:.35}
+.cal .rl{grid-column:1/-1;font-size:14px;color:var(--ink2);margin-top:4px}
+@media(max-width:480px){.cal{gap:4px}.cal .c{border-radius:12px;padding:4px 6px}.cal .c b{font-size:18px}}
+.days-note{margin:12px 0 0;color:var(--ink2);font-size:14px}
 .practice{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .practice li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:16px;background:var(--raised);font-weight:500}
 .practice li span{color:var(--ink2);font-weight:400;font-variant-numeric:tabular-nums}
@@ -92,11 +95,13 @@ function playerView(D,p){
   const R=D.results.filter(r=>r.pid===p.id),solo=R.filter(r=>!r.match&&r.total);
   const right=solo.reduce((a,r)=>a+r.right,0),total=solo.reduce((a,r)=>a+r.total,0);
   const wins=D.matches.filter(m=>m.winners.includes(p.id)&&m.winners.length===1).length;
-  // last 14 days
+  // two calendar weeks, Sunday to Saturday: last week above this week
   const today=new Date();today.setHours(0,0,0,0);
-  const days=[...Array(14)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()-13+i);return {k:dayKey(d),d,n:0}});
+  const start=new Date(today);start.setDate(start.getDate()-today.getDay()-7);
+  const days=[...Array(14)].map((_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return {k:dayKey(d),d,n:0,fut:d>today,today:+d===+today}});
   R.forEach(r=>{const x=days.find(d=>d.k===dayKey(r.ts));if(x)x.n++});
-  const maxN=Math.max(1,...days.map(d=>d.n)),active=days.filter(d=>d.n).length;
+  const active=days.filter(d=>d.n).length,sum=days.reduce((a,d)=>a+d.n,0);
+  const lvl=n=>!n?'':n<2?'l1':n<4?'l2':'l3';
   // per game
   const G={};solo.forEach(r=>{const g=G[r.game]||(G[r.game]={n:0,r:0,t:0,best:0,last:0});g.n++;g.r+=r.right;g.t+=r.total;g.best=Math.max(g.best,r.stars);g.last=Math.max(g.last,r.ts)});
   const games=Object.entries(G).sort((a,b)=>b[1].last-a[1].last);
@@ -111,16 +116,19 @@ function playerView(D,p){
     <div class="stat card"><small>כוכבים</small><b class="star">${p.stars|0}</b></div>
     <div class="stat card"><small>סבבים שהושלמו</small><b>${R.length}</b></div>
     <div class="stat card"><small>הצלחה בניסיון ראשון</small><b>${total?pct(right,total)+'%':'—'}</b></div>
-    <div class="stat card"><small>ימים פעילים מתוך 14</small><b>${active}</b></div>
+    <div class="stat card"><small>ימים פעילים בשבועיים</small><b>${active}</b></div>
     ${D.matches.length?`<div class="stat card"><small>ניצחונות בתחרות</small><b>${wins}</b></div>`:''}
   </div>
   <div class="grid2">
     <section class="card"><h2>לפי משחק</h2>${games.length?`<div class="games">${games.map(([g,v])=>{const pc=pct(v.r,v.t);return `<div class="gr"><span class="n">${esc(g)}</span><span class="m">${pc}% · ${v.n} סבבים · ${'★'.repeat(v.best)||'—'}</span><div class="track" role="img" aria-label="${pc}% הצלחה"><i class="${pc<60?'lo':pc>=85?'hi':''}" style="width:${Math.max(3,pc)}%"></i></div></div>`}).join('')}</div>`:'<p class="empty">עוד לא הושלם סבב</p>'}</section>
     <section class="card"><h2>כדאי לתרגל</h2>${weak.length?`<ul class="practice">${weak.map(w=>`<li>${esc(w.k)}<span>${w.p}%</span></li>`).join('')}</ul>`:`<p class="empty">${solo.length?'הכול מעל 80% — אפשר לעלות רמה':'יופיע אחרי כמה סבבים'}</p>`}</section>
   </div>
-  <section class="card"><h2>פעילות<small>14 הימים האחרונים</small></h2>
-    <div class="days" role="img" aria-label="סבבים בכל יום ב-14 הימים האחרונים">${days.map((d,i)=>`<div class="day"><span class="${d.n?'':'z'}" style="height:${Math.round(100*d.n/maxN)}%" title="${d.n} סבבים"></span><small class="${i===13?'t':''}">${i===13?'היום':d.d.getDate()}</small></div>`).join('')}</div>
-    <p class="days-note">${active?`${fmtMonth.format(days[0].d)} – ${fmtMonth.format(days[13].d)} · ${days.reduce((a,d)=>a+d.n,0)} סבבים`:'אין פעילות ב-14 הימים האחרונים'}</p>
+  <section class="card"><h2>פעילות<small>שבוע שעבר ושבוע זה</small></h2>
+    <div class="cal" role="table" aria-label="סבבים בכל יום">
+      ${['א','ב','ג','ד','ה','ו','ש'].map(w=>`<div class="wd" role="columnheader">${w}׳</div>`).join('')}
+      ${days.map((d,i)=>`${i===7?'':''}<div class="c ${lvl(d.n)}${d.today?' today':''}${d.fut?' fut':''}" role="cell" aria-label="${fmtMonth.format(d.d)}: ${d.fut?'עוד לא':d.n+' סבבים'}"><small>${d.today?'היום':d.d.getDate()}</small><b>${d.fut||!d.n?'':d.n}</b></div>`).join('')}
+    </div>
+    <p class="days-note">${sum?`${sum} סבבים ב-${active} ימים`:'אין פעילות בשבועיים האחרונים'}</p>
   </section>
   <section class="card"><h2>טעויות חוזרות<small>מה נענה לא נכון בניסיון הראשון</small></h2>
     ${wrong.length?`<div class="chips">${wrong.map(([w,n])=>`<span class="chip">${esc(w)}<b>×${n}</b></span>`).join('')}</div>`:'<p class="empty">אין טעויות חוזרות</p>'}
