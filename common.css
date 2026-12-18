@@ -6,9 +6,9 @@
 :root{
   color-scheme:light;
   --bg:#f7f4ee;--card:#fffdf9;--raised:#efe9df;--line:rgba(31,27,22,.09);
-  --ink:#1f1b16;--ink2:#5e554a;--muted:#7b7266;
+  --ink:#1f1b16;--ink2:#5e554a;--muted:#6f675c;
   --accent:#c2410c;--accent-soft:#fbe6da;
-  --star:#d99a00;--ok:#16a34a;--bad:#dc2626;
+  --star:#d99a00;--ok:#15803d;--bad:#dc2626;
   --main:var(--accent);
   --ease:cubic-bezier(.22,1,.36,1);
   --sh-s:0 1px 2px rgba(0,0,0,.05);--sh-m:0 8px 24px rgba(0,0,0,.06);
@@ -22,6 +22,7 @@ button:active{transform:scale(.97)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .hide{display:none!important}
 h1,h2,.qtitle,.task{text-wrap:balance}
+header h1,.hero h1,.card h2,.qtitle,.mbtn,.g b,#end h2{font-family:Fredoka,Rubik,system-ui,sans-serif}
 @media (pointer:fine){html{overscroll-behavior:none}}
 button.spk{border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

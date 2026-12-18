@@ -20,7 +20,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <!-- Design principles adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 -->
 <style>
@@ -39,7 +39,6 @@
 .pic .t{font-size:38px;font-weight:500;line-height:1}
 .g b{display:block;font-size:22px;font-weight:500;line-height:1.25}
 .g span{display:block;margin-top:4px;font-size:15px;color:var(--ink2);line-height:1.4}
-.credit{max-width:1040px;margin:0 auto;padding:0 24px 32px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -105,7 +104,6 @@
     <div><b>משחקי היגיון</b><span>סדרות, יוצא דופן וסודוקו חיות</span></div>
   </a>
 </main>
-<p class="credit">עקרונות העיצוב מבוססים על unslop מאת Damir Sokolovsky (CC BY 4.0)</p>
 <script>
 try{document.getElementById('bank').textContent=JSON.parse(localStorage.getItem('kidsStars'))||0}catch(e){}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});{const had=!!navigator.serviceWorker.controller;let done=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=1;location.reload()}})}}
