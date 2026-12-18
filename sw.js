@@ -1,5 +1,5 @@
 // Offline cache for the learning games. Bump VERSION after changing any file.
-const VERSION = 'games-v2';
+const VERSION = 'games-v3';
 const FILES = ['./', 'index.html', 'math.html', 'clock.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'common.css', 'common.js', 'letters.html', 'concepts.html', 'memory.html', 'logic.html'];
 
 self.addEventListener('install', e => {
