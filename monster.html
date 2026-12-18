@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>המפלצת הרעבה</title>
+<meta name="description" content="7 משחקי לימוד לילדים: חשבון, שעון, אותיות בעברית ובאנגלית, מושגים, זיכרון והיגיון. עובד גם בלי אינטרנט.">
+<meta property="og:title" content="המפלצת הרעבה · משחקי לימוד">
+<meta property="og:description" content="מאכילים מפלצת רעבה בדיוק מה שהיא מבקשת — ספירה, הקשבה וצחוקים.">
+<meta property="og:image" content="https://eigenmodes.github.io/kids-games/icon-512.png">
+<meta property="og:url" content="https://eigenmodes.github.io/kids-games/monster.html">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3ece2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+#game{display:grid;gap:12px}
+.order{position:relative;justify-self:center;max-width:560px;width:100%;padding:12px 16px;border-radius:24px;background:var(--raised);text-align:center;box-shadow:var(--clay-sm,none)}
+.order::after{content:'';position:absolute;bottom:-12px;left:50%;margin-left:-12px;border:12px solid transparent;border-bottom:0;border-top-color:var(--raised)}
+.order p{margin:0 0 8px;font:500 22px/1.3 Fredoka,Rubik,system-ui,sans-serif;text-wrap:balance}
+.order p.en{font-family:Andika,system-ui,sans-serif;direction:ltr}
+.need{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.need span{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:14px;background:var(--card);font-size:26px}
+.need b{display:inline-flex;gap:4px}
+.need .d{display:block;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #a78bfa}
+.need .d.on{background:#8b5cf6;box-shadow:none}
+.need .ok{background:#dcf3e3}
+.stage{display:grid;place-items:center;min-height:240px}
+#mon{width:min(64vw,300px);height:auto;overflow:visible}
+#mon .body{transform-origin:150px 250px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+#mon .lid{transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+#mon .mouth{transition:d .2s}
+#mon.chew .jaw{animation:chew .18s 3 alternate}
+@keyframes chew{to{transform:translateY(10px)}}
+#mon.yuck{animation:wobble .5s}
+@keyframes wobble{20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+#mon.happy .body{animation:bounce .6s}
+@keyframes bounce{30%{transform:translateY(-14px) scale(var(--s,1))}60%{transform:translateY(0) scale(var(--s,1))}}
+#mon .state{display:none}
+#mon.s-open .open,#mon.s-yuck .yk,#mon.s-happy .hp{display:inline}
+.tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.tray{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.food{min-height:88px;font-size:clamp(40px,10vw,56px);display:grid;place-items:center;align-content:center;gap:2px;border-radius:20px;line-height:1.1}
+.food small{font-size:15px;font-weight:500;color:var(--ink2)}
+.flyer{position:fixed;z-index:30;font-size:52px;pointer-events:none;line-height:1}
+.spit{position:fixed;z-index:30;font-size:48px;pointer-events:none;line-height:1}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>המפלצת הרעבה</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2>המפלצת רעבה! מה היא רוצה?</h2>
+  <div class="lvls" id="lvls"></div>
+  <div class="tip">טיפ להורה: המפלצת אומרת בקול מה היא רוצה, והילד מאכיל אותה בלחיצה על האוכל במגש. אם היא מקבלת משהו שלא ביקשה, או יותר מדי, היא יורקת אותו. כוכב על כל הזמנה שהושלמה בלי טעות.</div>
+</section>
+<section data-v="game" id="game" class="card hide">
+  <div class="top"><button class="sm" id="gBack">חזרה</button><div class="prog"><i id="bar"></i></div><button class="sm" id="again1">להשמיע שוב</button></div>
+  <div class="order" id="order" aria-live="polite"><p id="say"></p><div class="need" id="need"></div></div>
+  <div class="stage">
+    <svg id="mon" class="s-open" viewBox="0 0 300 300" role="img" aria-label="מפלצת">
+      <g class="body">
+        <path d="M70 70 52 22 96 56z" fill="#6d28d9"/><path d="M230 70l18-48-44 34z" fill="#6d28d9"/>
+        <path d="M150 40c70 0 118 52 118 124 0 70-46 116-118 116S32 234 32 164C32 92 80 40 150 40z" fill="#8b5cf6"/>
+        <ellipse cx="150" cy="208" rx="70" ry="52" fill="#a78bfa"/>
+        <g><circle cx="112" cy="110" r="30" fill="#fff"/><circle cx="118" cy="114" r="13" fill="#1f1b16"/><circle cx="122" cy="109" r="4" fill="#fff"/><rect class="lid" x="80" y="80" width="64" height="62" rx="30" fill="#8b5cf6"/></g>
+        <g><circle cx="194" cy="102" r="18" fill="#fff"/><circle cx="190" cy="106" r="8" fill="#1f1b16"/><rect class="lid" x="174" y="82" width="40" height="40" rx="20" fill="#8b5cf6"/></g>
+        <g class="jaw">
+          <g class="state open"><path d="M92 158q58 70 116 0z" fill="#3b0764"/><path d="M100 160l10 14 10-12 10 14 10-14 10 14 10-14 10 14 10-12 10 12 8-14z" fill="#fff"/><ellipse cx="150" cy="196" rx="22" ry="10" fill="#f472b6"/></g>
+          <g class="state yk"><path d="M100 182q50-30 100 0" fill="none" stroke="#3b0764" stroke-width="10" stroke-linecap="round"/><path d="M168 186q10 26-4 30" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/></g>
+          <g class="state hp"><path d="M98 162q52 46 104 0" fill="none" stroke="#3b0764" stroke-width="10" stroke-linecap="round"/><circle cx="86" cy="150" r="12" fill="#f9a8d4" opacity=".7"/><circle cx="214" cy="150" r="12" fill="#f9a8d4" opacity=".7"/></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="tray" id="tray"></div>
+</section>
+</main>
+<script src="players.js"></script>
+<script src="common.js"></script>
+<script>
+{
+// food: emoji, Hebrew singular/plural, gender (f/m), English plural
+const FOOD=[
+ {e:'🍌',s:'בננה',p:'בננות',g:'f',en:'bananas',en1:'banana'},
+ {e:'🍎',s:'תפוח',p:'תפוחים',g:'m',en:'apples',en1:'apple'},
+ {e:'🍪',s:'עוגייה',p:'עוגיות',g:'f',en:'cookies',en1:'cookie'},
+ {e:'🥕',s:'גזר',p:'גזרים',g:'m',en:'carrots',en1:'carrot'},
+ {e:'🍓',s:'תות',p:'תותים',g:'m',en:'strawberries',en1:'strawberry'},
+ {e:'🍕',s:'פיצה',p:'פיצות',g:'f',en:'pizzas',en1:'pizza'},
+ {e:'🍩',s:'סופגנייה',p:'סופגניות',g:'f',en:'donuts',en1:'donut'},
+ {e:'🧀',s:'גבינה',p:'גבינות',g:'f',en:'cheeses',en1:'cheese'},
+ {e:'🧦',s:'גרב',p:'גרביים',g:'m',en:'socks',en1:'sock'},
+ {e:'👟',s:'נעל',p:'נעליים',g:'f',en:'shoes',en1:'shoe'},
+ {e:'🧸',s:'דובי',p:'דובים',g:'m',en:'teddy bears',en1:'teddy bear'}];
+const NUM={f:['','אחת','שתי','שלוש','ארבע','חמש','שש'],m:['','אחד','שני','שלושה','ארבעה','חמישה','שישה']};
+const EN=['','one','two','three','four','five','six'];
+const bare=(f,n)=>n===2?(f.g==='f'?'שתיים':'שניים'):NUM[f.g][n];
+const say1=(f,n)=>n===1?`${f.s} ${NUM[f.g][1]}`:`${NUM[f.g][n]} ${f.p}`;
+const LV=[
+ {k:'one',t:'מנה אחת',s:'"אני רוצה 3 בננות!"',tone:'#15803d'},
+ {k:'two',t:'שתי מנות',s:'"2 תפוחים ו-3 גרביים"',tone:'#2b6cff'},
+ {k:'math',t:'חשבון רעב',s:'"4 עוגיות ועוד 1" · "5 פיצות בלי 2"',tone:'#c2410c'},
+ {k:'en',t:'Hungry in English',s:'"Give me three apples!"',tone:'#8b5cf6'}];
+const ROUND=6,$m=()=>$('mon');
+let G=null,lv=0;
+
+// ---- voice and sounds ----
+function monsterSay(parts){
+  try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices();
+    parts.forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l||'he-IL';u.rate=.9;u.pitch=.4;
+      const v=vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}
+}
+let AX;
+function sfx(kind){
+  try{
+    AX=AX||new (window.AudioContext||window.webkitAudioContext)();const t=AX.currentTime;
+    if(kind==='chomp'){[0,.12,.24].forEach(d=>{const b=AX.createBuffer(1,AX.sampleRate*.06,AX.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=AX.createBufferSource(),g=AX.createGain(),f=AX.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;g.gain.value=.5;s.connect(f).connect(g).connect(AX.destination);s.start(t+d)})}
+    if(kind==='burp'){const o=AX.createOscillator(),g=AX.createGain(),l=AX.createOscillator(),lg=AX.createGain();o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(60,t+.7);l.frequency.value=28;lg.gain.value=25;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.75);const f=AX.createBiquadFilter();f.type='lowpass';f.frequency.value=600;o.connect(f).connect(g).connect(AX.destination);o.start(t);l.start(t);o.stop(t+.8);l.stop(t+.8)}
+    if(kind==='yuck'){const o=AX.createOscillator(),g=AX.createGain();o.type='square';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(120,t+.45);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(AX.destination);o.start(t);o.stop(t+.5)}
+  }catch(e){}
+}
+function face(s,anim){const m=$m();m.classList.remove('s-open','s-yuck','s-happy','chew','yuck','happy');void m.getBoundingClientRect();m.classList.add('s-'+s);if(anim)m.classList.add(anim)}
+
+// ---- orders ----
+function pickFoods(n){return shuffle(FOOD).slice(0,n)}
+function makeOrder(){
+  const k=LV[lv].k,r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  if(k==='one'){const f=pickFoods(1)[0],n=r(1,5);return {need:[[f,n]],text:`אני רוצה ${n} ${n===1?f.s:f.p}!`,voice:[[`אני רוצה ${say1(f,n)}!`]]}}
+  if(k==='two'){const [a,b]=pickFoods(2),x=r(1,4),y=r(1,4);return {need:[[a,x],[b,y]],text:`אני רוצה ${x} ${x===1?a.s:a.p} ו-${y} ${y===1?b.s:b.p}!`,voice:[[`אני רוצה ${say1(a,x)}, ו${say1(b,y)}!`]]}}
+  if(k==='math'){const f=pickFoods(1)[0];
+    if(Math.random()<.5){const x=r(1,4),y=r(1,6-x);return {need:[[f,x+y]],text:`אני רוצה ${x} ${x===1?f.s:f.p} ועוד ${y}!`,voice:[[`אני רוצה ${say1(f,x)}, ועוד ${bare(f,y)}!`]],hint:`${x} ועוד ${y}`}}
+    const x=r(3,6),y=r(1,x-1);return {need:[[f,x-y]],text:`אני רוצה ${x} ${f.p}… בלי ${y}!`,voice:[[`אני רוצה ${say1(f,x)}... אבל בלי ${bare(f,y)}!`]],hint:`${x} פחות ${y}`}}
+  const f=pickFoods(1)[0],n=r(1,5);
+  return {need:[[f,n]],en:true,text:`Give me ${EN[n]} ${n===1?f.en1:f.en}!`,voice:[[`Give me ${EN[n]} ${n===1?f.en1:f.en}!`,'en-US']],hint:`${n} ${f.e}`};
+}
+
+function menu(){
+  $('lvls').innerHTML=LV.map((l,i)=>`<button class="mbtn" data-l="${i}" style="--tone:${l.tone}">${l.t}<small>${l.s}</small><i>${bestStars('mon'+l.k)}</i></button>`).join('');
+  show('menu');
+}
+function start(){
+  G={i:0,right:0,size:1,wrong:[],match:P.isMatch(),n:0};
+  if(G.match){P.startMatch();G.n=3*P.ids().length}else G.n=ROUND;
+  Q.replay=start;
+  $m().querySelector('.body').style.setProperty('--s',1);$m().querySelector('.body').style.transform='scale(1)';
+  show('game');next();
+}
+function next(){
+  if(G.i>=G.n)return finish();
+  G.pid=G.match?P.turnPid(G.i):P.soloPid();P.activePid=G.pid;
+  const o=G.o=makeOrder();o.got=new Map();o.miss=0;
+  $('bar').style.width=(G.i/G.n*100)+'%';
+  $('say').textContent=o.text;$('say').className=o.en?'en':'';
+  drawNeed();
+  // tray: everything ordered + fillers, shuffled
+  const want=o.need.map(x=>x[0]);
+  const extra=shuffle(FOOD.filter(f=>!want.includes(f))).slice(0,6-want.length);
+  $('tray').innerHTML=shuffle([...want,...extra]).map(f=>`<button class="food" data-e="${f.e}" aria-label="${o.en?f.en1:f.s}">${f.e}<small${o.en?' class="en" style="font-family:Andika,system-ui;direction:ltr"':''}>${o.en?f.en1:f.s}</small></button>`).join('');
+  face('open');
+  if(G.match){P.bar(G.pid);monsterSay([['התור של '+P.get(G.pid).name,'he-IL'],...o.voice])}else monsterSay(o.voice);
+}
+function drawNeed(){
+  const o=G.o;
+  $('need').innerHTML=o.need.map(([f,n])=>{const g=o.got.get(f)||0;return `<span class="${g>=n?'ok':''}" aria-label="${g} מתוך ${n}">${f.e}<b>${'<i class="d on"></i>'.repeat(Math.min(g,n))}${'<i class="d"></i>'.repeat(Math.max(0,n-g))}</b></span>`}).join('');
+}
+function fly(btn,e,cb){
+  const a=btn.getBoundingClientRect(),m=$m().getBoundingClientRect();
+  const el=document.createElement('div');el.className='flyer';el.textContent=e;document.body.appendChild(el);
+  const x0=a.left+a.width/2-26,y0=a.top+a.height/2-26,x1=m.left+m.width/2-26,y1=m.top+m.height*.58-26;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){el.remove();return cb()}
+  el.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-80}px) scale(1.2)`},{transform:`translate(${x1}px,${y1}px) scale(.3)`,opacity:.4}],{duration:450,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{el.remove();cb()};
+}
+function spit(e){
+  const m=$m().getBoundingClientRect(),el=document.createElement('div');el.className='spit';el.textContent=e;document.body.appendChild(el);
+  const x=m.left+m.width/2-24,y=m.top+m.height*.6-24,dir=Math.random()<.5?-1:1;
+  if(!el.animate)return el.remove();
+  el.animate([{transform:`translate(${x}px,${y}px) rotate(0)`},{transform:`translate(${x+dir*160}px,${y-120}px) rotate(${dir*200}deg)`,offset:.4},{transform:`translate(${x+dir*260}px,${y+260}px) rotate(${dir*400}deg)`,opacity:0}],{duration:900,easing:'ease-in'}).onfinish=()=>el.remove();
+}
+function feed(btn){
+  if(G.lock)return;
+  const o=G.o,f=FOOD.find(x=>x.e===btn.dataset.e),need=o.need.find(x=>x[0]===f),have=o.got.get(f)||0;
+  G.lock=true;
+  fly(btn,f.e,()=>{
+    G.lock=false;
+    if(!need||have>=need[1]){
+      o.miss++;face('yuck','yuck');sfx('yuck');spit(f.e);
+      const line=!need?(o.en?[[`Yuck! I didn't ask for ${f.en1}!`,'en-US']]:[[rnd(['איכסה! לא ביקשתי את זה!','פויה! זה לא בהזמנה!','בלעע! תביאו לי רק מה שביקשתי!'])]]):(o.en?[["Too much! I'm full!",'en-US']]:[[rnd(['יותר מדי! אני מתפוצצת!','די די! זה כבר יותר ממה שביקשתי!'])]]);
+      monsterSay(line);if(o.hint)setTimeout(()=>{$('say').textContent=o.text+'  ('+o.hint+')'},400);
+      setTimeout(()=>face('open'),900);return;
+    }
+    o.got.set(f,have+1);face('open','chew');sfx('chomp');drawNeed();
+    if(o.need.every(([g,n])=>(o.got.get(g)||0)>=n))done();
+  });
+}
+function done(){
+  const o=G.o,perfect=!o.miss;G.lock=true;
+  if(perfect){G.right++;addStar();if(G.match)P.point(G.pid)}else G.wrong.push(o.text.replace(/!$/,''));
+  G.size=Math.min(1.35,G.size+.06);
+  const b=$m().querySelector('.body');b.style.setProperty('--s',G.size);
+  setTimeout(()=>{sfx('burp');face('happy','happy');b.style.transform=`scale(${G.size})`;
+    monsterSay(o.en?[[rnd(['Yummy! Thank you!','Burp! Delicious!']),'en-US']]:[[rnd(['ממממ! טעים! תודה!','בורררפ! סליחה… היה טעים!','יאמי! עוד!'])]]);
+    setTimeout(()=>{G.lock=false;G.i++;next()},2200)},400);
+}
+function finish(){
+  $('bar').style.width='100%';const mode=LV[lv].t;
+  if(G.match){P.finishMatch({game:'המפלצת הרעבה',mode,key:'mon'+LV[lv].k,perPlayer:3,onAgain:start,onMenu:menu});return}
+  const st=G.right>=G.n?3:G.right>=G.n-2?2:1;
+  saveBest('mon'+LV[lv].k,st);
+  P.record({game:'המפלצת הרעבה',mode,key:'mon'+LV[lv].k,right:G.right,total:G.n,stars:st,wrong:G.wrong});
+  endScreen(st,`המפלצת שבעה · ${G.right} מתוך ${G.n} הזמנות בלי אף טעות`);
+}
+
+mountQuiz(menu);
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b){lv=+b.dataset.l;start()}});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.food');if(b)feed(b)});
+$('again1').addEventListener('click',()=>G&&G.o&&monsterSay(G.o.voice));
+$('mon').addEventListener('click',()=>G&&G.o&&monsterSay(G.o.voice));
+$('gBack').addEventListener('click',()=>{P.hideBar();menu()});
+menu();
+}
+</script>
+<link rel="stylesheet" href="clay.css">
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

@@ -41,10 +41,10 @@ button:active,.g:active{transform:translateY(2px) scale(.98)}
 .g[href^="english"]{--tone:#e63946}.g[href^="concepts"]{--tone:#1fbf6a}.g[href^="memory"]{--tone:#f4a300}.g[href^="logic"]{--tone:#00a3bf}
 
 /* answer buttons, tiles, number pads */
-.opt,.ans button,.tile,.wc,.num,.num[style],.pal button,.pair,.word{
+.opt,.ans button,.tile,.wc,.num,.num[style],.pal button,.pair,.word,.food{
   border-radius:22px!important;background:var(--card)!important;box-shadow:var(--clay-sm)!important;border:3px solid rgba(255,255,255,.75)
 }
-.opt:active,.ans button:active,.tile:active,.wc:active,.num:active,.pal button:active,.pair:active{box-shadow:var(--clay-press)!important}
+.opt:active,.food:active,.ans button:active,.tile:active,.wc:active,.num:active,.pal button:active,.pair:active{box-shadow:var(--clay-press)!important}
 .num,.num[style]{background:color-mix(in srgb,var(--tone,#fff) 0%,#fffaf3)!important}
 .mix,.num.mix{background:#3a322a!important;color:#fffaf3}
 .tile.on,.wc.on{background:var(--tint)!important;box-shadow:var(--clay-press)!important}
