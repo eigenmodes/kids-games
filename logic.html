@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-.seq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:clamp(34px,8vw,58px);line-height:1.2;direction:ltr}
+.seq{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;font-size:clamp(34px,8vw,58px);line-height:1.2}
 .seq .q{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:12px;border:3px dashed var(--accent);color:var(--accent);font-weight:500}
 .four{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #sudoku{display:grid;gap:14px}
@@ -67,7 +67,7 @@ function genNext(i){
   for(let k=0;k<=len;k++)seq.push(sym[pat[k%pat.length]]);
   const ans=seq.pop();
   const opts=shuffle([ans,...shuffle(set.filter(x=>x!==ans)).slice(0,2)]);
-  return{title:'מה ממשיך?',say:'מה בא אחר כך?',prompt:`<div class="seq">${seq.map(x=>`<span>${x}</span>`).join('')}<span class="q">?</span></div>`,
+  return{title:'מה ממשיך?',say:'מה בא אחר כך?',prompt:`<div class="seq" style="font-size:min(58px,${Math.floor(80/(seq.length+1))}vw)">${seq.map(x=>`<span>${x}</span>`).join('')}<span class="q">?</span></div>`,
     opts:opts.map(x=>({html:x,ok:x===ans})),hint:'אומרים את הסדרה בקול ושומעים את החוקיות'};
 }
 // ---------- odd one out ----------

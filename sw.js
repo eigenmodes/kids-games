@@ -1,7 +1,7 @@
 // Offline support for the learning games.
 // Online: always fetch the latest file (so updates show up at once) and refresh the cache.
 // Offline: serve the cached copy. Bump VERSION when the file list changes.
-const VERSION = 'games-v10';
+const VERSION = 'games-v11';
 const FILES = ['./', 'index.html', 'math.html', 'clock.html', 'letters.html', 'english.html', 'concepts.html', 'memory.html', 'logic.html',
   'common.css', 'common.js', 'legacy.css', 'clay.css', 'players.js', 'progress.html', 'monster.html', 'tower.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

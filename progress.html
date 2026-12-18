@@ -131,7 +131,7 @@ function playerView(D,p){
     <p class="days-note">${sum?`${sum} סבבים ב-${active} ימים`:'אין פעילות בשבועיים האחרונים'}</p>
   </section>
   <section class="card"><h2>טעויות חוזרות<small>מה נענה לא נכון בניסיון הראשון</small></h2>
-    ${wrong.length?`<div class="chips">${wrong.map(([w,n])=>`<span class="chip">${esc(w)}<b>×${n}</b></span>`).join('')}</div>`:'<p class="empty">אין טעויות חוזרות</p>'}
+    ${wrong.length?`<div class="chips">${wrong.map(([w,n])=>`<span class="chip"><bdi dir="auto">${esc(w)}</bdi><b>×${n}</b></span>`).join('')}</div>`:'<p class="empty">אין טעויות חוזרות</p>'}
     <button class="del" data-del="${p.id}">מחיקת ${esc(p.name)} וכל הנתונים שלו</button>
   </section>`;
 }

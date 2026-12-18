@@ -99,7 +99,8 @@ function qNext() {
   }
   $('qTitle').textContent = c.title || '';
   $('qPrompt').innerHTML = c.prompt || '';
-  $('qOpts').style.setProperty('--n', c.cols || Math.min(c.opts.length, 4));
+  const cols = c.cols || Math.min(c.opts.length, 4);
+  $('qOpts').style.setProperty('--n', cols); $('qOpts').dataset.n = cols;
   $('qOpts').innerHTML = c.opts.map((o, k) => `<button class="opt ${o.cls || ''}" data-k="${k}"${o.label ? ` aria-label="${esc(o.label)}"` : ''}>${o.html}</button>`).join('');
   $('qMsg').textContent = '';
   $('qBar').style.width = Q.i / Q.n * 100 + '%';
