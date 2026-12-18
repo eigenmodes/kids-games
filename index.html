@@ -106,7 +106,7 @@
 <p class="credit">עקרונות העיצוב מבוססים על unslop מאת Damir Sokolovsky (CC BY 4.0)</p>
 <script>
 try{document.getElementById('bank').textContent=JSON.parse(localStorage.getItem('kidsStars'))||0}catch(e){}
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});{const had=!!navigator.serviceWorker.controller;let done=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=1;location.reload()}})}}
 </script>
 </body>
 </html>
