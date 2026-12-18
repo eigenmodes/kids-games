@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משחקי לימוד</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b7cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="משחקי לימוד">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#2b7cff;color:#fff;font:17px/1.4 Rubik,system-ui,sans-serif;display:grid;place-items:center;padding:20px;-webkit-tap-highlight-color:transparent}
+main{width:100%;max-width:1000px}
+h1{margin:0 0 20px;font-size:clamp(34px,8vw,56px);font-weight:900;line-height:1.05;text-align:center}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+a{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center;text-decoration:none;color:#fff;border-radius:32px;padding:22px 14px 20px;box-shadow:0 10px 0 rgba(0,0,0,.2);transition:transform .1s}
+a:active{transform:translateY(6px);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+a:focus-visible{outline:5px solid #ffc531;outline-offset:4px}
+a b{font-size:clamp(28px,6vw,38px);font-weight:900}
+a span{font-size:17px;opacity:.95}
+svg,.ic{width:min(60%,130px);aspect-ratio:1}
+.ic{display:grid;place-items:center;background:#fff;border-radius:28px;font-size:clamp(40px,8vw,58px);font-weight:900;line-height:1}
+</style>
+</head>
+<body>
+<main>
+<h1>במה נשחק היום?</h1>
+<div class="games">
+  <a href="math.html" style="background:#ff5d8f">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="6" y="6" width="108" height="108" rx="26" fill="#fff"/>
+      <g fill="#2b7cff"><circle cx="34" cy="38" r="10"/><circle cx="60" cy="38" r="10"/><circle cx="86" cy="38" r="10"/></g>
+      <g fill="#ffc531"><circle cx="34" cy="82" r="10"/><circle cx="60" cy="82" r="10"/><circle cx="86" cy="82" r="10"/></g>
+      <rect x="22" y="57" width="76" height="6" rx="3" fill="#ff5d8f"/>
+    </svg>
+    <b>משחק חשבון</b><span>חיבור, חיסור, כפל וחילוק</span>
+  </a>
+  <a href="clock.html" style="background:#10a89b">
+    <svg viewBox="-60 -60 120 120" aria-hidden="true">
+      <circle r="56" fill="#ff7a1a"/><circle r="47" fill="#fff"/>
+      <g stroke="#13322f" stroke-width="4" stroke-linecap="round">
+        <line y1="-40" y2="-34"/><line y1="40" y2="34"/><line x1="-40" x2="-34"/><line x1="40" x2="34"/>
+      </g>
+      <line y2="-36" stroke="#2b6cff" stroke-width="5" stroke-linecap="round"/>
+      <line x2="22" y2="8" stroke="#ff7a1a" stroke-width="8" stroke-linecap="round"/>
+      <circle r="5" fill="#13322f"/>
+    </svg>
+    <b>משחק השעון</b><span>שעון מחוגים ושעון דיגיטלי</span>
+  </a>
+  <a href="letters.html#he" style="background:#8b5cf6"><div class="ic" style="color:#8b5cf6">אב</div><b>אותיות בעברית</b><span>אותיות, צלילים ומילים</span></a>
+  <a href="letters.html#en" style="background:#e63946"><div class="ic" style="color:#e63946;direction:ltr">ABC</div><b>English ABC</b><span>אותיות ומילים באנגלית</span></a>
+  <a href="concepts.html" style="background:#14a35a"><div class="ic">🎨</div><b>מושגים</b><span>צבעים, צורות, הפכים, ימים ועוד</span></a>
+  <a href="memory.html" style="background:#ff7a1a"><div class="ic">🃏</div><b>משחק זיכרון</b><span>מוצאים זוגות, גם לשני שחקנים</span></a>
+  <a href="logic.html" style="background:#0f8f86"><div class="ic">🧩</div><b>משחקי היגיון</b><span>סדרות, יוצא דופן וסודוקו</span></a>
+</div>
+</main>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

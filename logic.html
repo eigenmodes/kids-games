@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משחקי היגיון</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f8f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+:root{--main:#0f8f86}
+.seq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:clamp(34px,8vw,58px);line-height:1.2;direction:ltr}
+.seq .q{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:14px;border:4px dashed var(--pink);color:var(--pink);font-weight:900}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#sudoku{display:grid;gap:14px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,440px);margin:0 auto;border:5px solid var(--ink);border-radius:18px;overflow:hidden;direction:ltr}
+.cell{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(34px,10vw,58px);background:#fff;border:1px solid #c9d3e3;padding:0}
+.cell.fix{background:#eef2fa}
+.cell.sel{background:#fff3c4;box-shadow:inset 0 0 0 4px var(--sun)}
+.cell.err{background:#ffd6e0}
+.cell.r1{border-bottom:4px solid var(--ink)}.cell.c1{border-right:4px solid var(--ink)}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,440px);margin:0 auto}
+.pal button{background:var(--sun);border-radius:20px;font-size:clamp(34px,9vw,52px);padding:8px 0;box-shadow:0 6px 0 #c99500}
+.rule{text-align:center;font-weight:700;margin:0}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>משחקי היגיון</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2>חושבים ופותרים</h2>
+  <div class="mgrid" id="modes"></div>
+  <div class="tip">טיפ להורה: ב"מה ממשיך?" כדאי לבקש ממנו להגיד את הסדרה בקול ("כלב, חתול, כלב, חתול…") — ככה שומעים את החוקיות. בסודוקו הכלל הוא: בכל שורה, בכל עמודה ובכל ריבוע כל חיה מופיעה פעם אחת בלבד.</div>
+</section>
+<section data-v="sudoku" id="sudoku" class="card hide">
+  <div class="top"><button class="sm" id="sBack">חזרה</button><div class="seg" id="slv" style="margin:0"></div></div>
+  <p class="rule">בכל שורה, עמודה וריבוע — כל חיה פעם אחת</p>
+  <div class="sgrid" id="sg"></div>
+  <div class="pal" id="pal"></div>
+  <p class="msg" id="sMsg">בוחרים משבצת ריקה ואז חיה</p>
+</section>
+</main>
+<script src="common.js"></script>
+<script>
+{
+// ---------- what comes next ----------
+const SETS=[['🔴','🔵','🟡','🟢'],['🐶','🐱','🐭','🐸'],['🍎','🍌','🍇','🍓'],['⭐','🌙','☀️','☁️'],['🚗','🚌','🚲','✈️'],['🟥','🟦','🟨','🟩']];
+const PAT=[['AB',0],['AAB',0],['ABB',0],['ABC',1],['AABB',1],['ABCD',1],['ABAC',1]];
+function genNext(i){
+  const hard=i>=4,types=PAT.filter(p=>hard||!p[1]),[pat]=rnd(types);
+  const set=shuffle(rnd(SETS)),sym={A:set[0],B:set[1],C:set[2],D:set[3]};
+  const len=Math.max(6,pat.length*2+(pat.length<4?1:0)),seq=[];
+  for(let k=0;k<=len;k++)seq.push(sym[pat[k%pat.length]]);
+  const ans=seq.pop();
+  const opts=shuffle([ans,...shuffle(set.filter(x=>x!==ans)).slice(0,2)]);
+  return{title:'מה ממשיך?',say:'מה בא אחר כך?',prompt:`<div class="seq">${seq.map(x=>`<span>${x}</span>`).join('')}<span class="q">?</span></div>`,
+    opts:opts.map(x=>({html:x,ok:x===ans})),hint:'הגד את הסדרה בקול ותשמע את החוקיות'};
+}
+// ---------- odd one out ----------
+const CAT=[['פירות','🍎🍌🍇🍓🍊🍐🍉🍒','food'],['ירקות','🥕🥒🍅🌽🥦🧅🥔','food'],['חיות','🐶🐱🐮🐷🐸🦁🐵🐘','an'],['כלי תחבורה','🚗🚌🚲✈️🚂🚀⛵🚁','veh'],['בגדים','👕👖👗🧦🧢👟🧤🧣','cl'],['כלי נגינה','🎸🥁🎺🎻🎹🪇','mu'],['ספורט','⚽🏀🎾🏈⚾🏐','sp']].map(([n,s,g])=>({n,g,items:[...new Intl.Segmenter().segment(s)].map(x=>x.segment)}));
+function genOdd(){
+  const A=rnd(CAT),B=rnd(CAT.filter(c=>c.g!==A.g));
+  const three=shuffle(A.items).slice(0,3),odd=rnd(B.items);
+  return{title:'מה לא שייך?',say:'מה לא שייך לשאר?',cols:4,opts:shuffle([...three.map(x=>({html:x})),{html:odd,ok:true}]),
+    after:`נכון! כל השאר הם ${A.n}`,afterSay:`נכון! כל השאר הם ${A.n}`,wait:2300,hint:'מה משותף לשלושה מהם?'};
+}
+// ---------- mini sudoku 4x4 ----------
+const AN=['🐶','🐱','🐰','🐸'];
+const LV=[{t:'קל',e:5},{t:'בינוני',e:8},{t:'קשה',e:10}];
+let S={lv:KS.get('sudLv',0)};
+function solutions(b,limit=2){
+  const i=b.indexOf(-1);if(i<0)return 1;
+  let n=0;const r=i>>2,c=i&3;
+  for(let v=0;v<4&&n<limit;v++){
+    let ok=true;
+    for(let k=0;k<4&&ok;k++){if(b[r*4+k]===v||b[k*4+c]===v)ok=false}
+    const br=r&2,bc=c&2;
+    for(let y=br;y<br+2&&ok;y++)for(let x=bc;x<bc+2;x++)if(b[y*4+x]===v)ok=false;
+    if(ok){b[i]=v;n+=solutions(b,limit-n);b[i]=-1}
+  }
+  return n;
+}
+function newPuzzle(){
+  let g=[[0,1,2,3],[2,3,0,1],[1,0,3,2],[3,2,1,0]];
+  const p=shuffle([0,1,2,3]);g=g.map(r=>r.map(v=>p[v]));
+  if(Math.random()<.5)g=[g[1],g[0],g[2],g[3]];
+  if(Math.random()<.5)g=[g[0],g[1],g[3],g[2]];
+  if(Math.random()<.5)g=[g[2],g[3],g[0],g[1]];
+  if(Math.random()<.5)g=g[0].map((_,c)=>g.map(r=>r[c]));
+  if(Math.random()<.5)g=g.map(r=>[r[1],r[0],r[2],r[3]]);
+  if(Math.random()<.5)g=g.map(r=>[r[0],r[1],r[3],r[2]]);
+  const sol=g.flat(),b=[...sol];let removed=0;
+  for(const i of shuffle([...Array(16).keys()])){
+    if(removed>=LV[S.lv].e)break;
+    const v=b[i];b[i]=-1;
+    if(solutions([...b])===1)removed++;else b[i]=v;
+  }
+  S.sol=sol;S.b=b;S.fix=b.map(v=>v>=0);S.sel=b.indexOf(-1);S.err=0;
+  drawS();show('sudoku');$('sMsg').textContent='בוחרים משבצת ריקה ואז חיה';
+}
+function drawS(){
+  $('slv').innerHTML=LV.map((l,k)=>`<button data-l="${k}" class="${k===S.lv?'on':''}">${l.t}</button>`).join('');
+  $('sg').innerHTML=S.b.map((v,i)=>`<button class="cell${S.fix[i]?' fix':''}${i===S.sel?' sel':''}${(i>>2)===1?' r1':''}${(i&3)===1?' c1':''}" data-i="${i}">${v>=0?AN[v]:''}</button>`).join('');
+  $('pal').innerHTML=AN.map((a,k)=>`<button data-v="${k}">${a}</button>`).join('');
+}
+function place(v){
+  const i=S.sel;if(i<0||S.fix[i])return;
+  if(S.sol[i]===v){
+    S.b[i]=v;S.fix[i]=true;beep(true);
+    S.sel=S.b.indexOf(-1);drawS();
+    if(S.sel<0){const st=S.err===0?3:S.err<=2?2:1;addStar(st);saveBest('sud'+S.lv,st);
+      setTimeout(()=>endScreen(st,S.err?`פתרת את הסודוקו עם ${S.err} טעויות`:'פתרת בלי אף טעות!'),700)}
+    else $('sMsg').textContent=rnd(PRAISE);
+  }else{
+    S.err++;beep(false);
+    const r=i>>2,c=i&3,clash=[...Array(16).keys()].find(k=>S.b[k]===v&&((k>>2)===r||(k&3)===c||((k>>2)&2)===(r&2)&&((k&3)&2)===(c&2)));
+    const cells=$('sg').children;cells[i].classList.add('err');if(clash!==undefined)cells[clash].classList.add('err');
+    $('sMsg').textContent=clash!==undefined?`ה${AN[v]} כבר נמצא בשורה, בעמודה או בריבוע`:'זה לא מתאים כאן — נסה חיה אחרת';
+    setTimeout(()=>{[...cells].forEach(c=>c.classList.remove('err'))},900);
+  }
+}
+$('sg').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b&&!S.fix[+b.dataset.i]){S.sel=+b.dataset.i;drawS()}});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)place(+b.dataset.v)});
+$('slv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.lv=+b.dataset.l;KS.set('sudLv',S.lv);newPuzzle()}});
+$('sBack').addEventListener('click',menu);
+
+const MODES=[{m:'next',t:'מה ממשיך?',s:'מוצאים את החוקיות בסדרה',c:'#2b7cff'},{m:'odd',t:'מה לא שייך?',s:'מוצאים את היוצא דופן',c:'#ff5d8f'},{m:'sud',t:'סודוקו חיות',s:'כל חיה פעם אחת בשורה',c:'#ff7a1a'}];
+function menu(){$('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="background:${o.c}">${o.t}<small>${o.s}</small><i>${o.m==='sud'?bestStars('sud'+S.lv):bestStars('lg'+o.m)}</i></button>`).join('');show('menu')}
+mountQuiz(menu);
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;
+  if(m==='sud'){Q.replay=newPuzzle;newPuzzle()}else quiz({key:'lg'+m,gen:m==='next'?genNext:genOdd})});
+menu();
+}
+</script>
+</body>
+</html>

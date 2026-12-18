@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אותיות</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<script>const EN=location.hash==='#en';document.documentElement.style.setProperty('--main',EN?'#e63946':'#8b5cf6')</script>
+<style>
+.detail{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:24px;padding:14px 18px;margin-bottom:14px}
+.detail .L{font-size:clamp(90px,22vw,140px);font-weight:900;line-height:1;color:var(--main)}
+.words{display:flex;flex-wrap:wrap;gap:10px}
+.word{background:#fff;border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:26px;font-weight:900}
+.word span{font-size:46px}
+.word small{display:block;font-size:15px;font-weight:500;opacity:.7}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.wordbig{font-size:clamp(34px,8vw,52px);font-weight:900}
+.wordbig b{color:var(--pink)}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1 id="ttl">אותיות</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2 id="mh"></h2>
+  <div class="mgrid" id="modes"></div>
+  <div class="tip" id="tip"></div>
+</section>
+
+<section data-v="explore" class="card hide">
+  <div class="top" style="margin-bottom:12px"><button class="sm" id="xBack">חזרה</button><span style="font-weight:900">לוחצים על אות</span></div>
+  <div class="detail" id="detail"></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+</main>
+
+<script src="common.js"></script>
+<script>
+{
+const HE=[
+ {l:'א',n:'אָלֶף',w:'אריה',e:'🦁',w2:'אוטו',e2:'🚗'},
+ {l:'ב',n:'בֵּית',w:'בננה',e:'🍌',w2:'בית',e2:'🏠'},
+ {l:'ג',n:'גִּימֶל',w:'גמל',e:'🐪',w2:'גלידה',e2:'🍦'},
+ {l:'ד',n:'דָּלֶת',w:'דג',e:'🐟',w2:'דבורה',e2:'🐝'},
+ {l:'ה',n:'הֵא',w:'היפופוטם',e:'🦛',w2:'הר',e2:'⛰️'},
+ {l:'ו',n:'וָו',w:'ורד',e:'🌹',w2:'ופל',e2:'🧇'},
+ {l:'ז',n:'זַיִן',w:'זברה',e:'🦓',w2:'זאב',e2:'🐺'},
+ {l:'ח',n:'חֵית',w:'חתול',e:'🐱',w2:'חלב',e2:'🥛'},
+ {l:'ט',n:'טֵית',w:'טווס',e:'🦚',w2:'טלוויזיה',e2:'📺'},
+ {l:'י',n:'יוֹד',w:'ירח',e:'🌙',w2:'יד',e2:'✋'},
+ {l:'כ',n:'כַּף',w:'כדור',e:'⚽',w2:'כלב',e2:'🐶'},
+ {l:'ל',n:'לָמֶד',w:'לימון',e:'🍋',w2:'לב',e2:'❤️'},
+ {l:'מ',n:'מֵם',w:'מטריה',e:'☂️',w2:'מפתח',e2:'🔑'},
+ {l:'נ',n:'נוּן',w:'נמר',e:'🐯',w2:'נר',e2:'🕯️'},
+ {l:'ס',n:'סָמֶךְ',w:'סוס',e:'🐴',w2:'ספר',e2:'📖'},
+ {l:'ע',n:'עַיִן',w:'עץ',e:'🌳',w2:'ענן',e2:'☁️'},
+ {l:'פ',n:'פֵּא',w:'פיל',e:'🐘',w2:'פרח',e2:'🌸'},
+ {l:'צ',n:'צָדִי',w:'צב',e:'🐢',w2:'צפרדע',e2:'🐸'},
+ {l:'ק',n:'קוֹף',w:'קוף',e:'🐒',w2:'קיפוד',e2:'🦔'},
+ {l:'ר',n:'רֵישׁ',w:'רכבת',e:'🚂',w2:'רגל',e2:'🦶'},
+ {l:'ש',n:'שִׁין',w:'שמש',e:'☀️',w2:'שעון',e2:'⏰'},
+ {l:'ת',n:'תָּו',w:'תפוח',e:'🍎',w2:'תות',e2:'🍓'}];
+const FIN=[
+ {l:'ך',n:'כַּף סוֹפִית',w:'מלך',e:'👑',fin:1},
+ {l:'ם',n:'מֵם סוֹפִית',w:'ים',e:'🌊',fin:1},
+ {l:'ן',n:'נוּן סוֹפִית',w:'בלון',e:'🎈',fin:1},
+ {l:'ף',n:'פֵּא סוֹפִית',w:'כף',e:'🥄',fin:1},
+ {l:'ץ',n:'צָדִי סוֹפִית',w:'עץ',e:'🌳',fin:1}];
+const EN_=[
+ ['A','apple','🍎','תפוח','ant','🐜','נמלה'],['B','ball','⚽','כדור','banana','🍌','בננה'],['C','cat','🐱','חתול','car','🚗','מכונית'],
+ ['D','dog','🐶','כלב','duck','🦆','ברווז'],['E','egg','🥚','ביצה','elephant','🐘','פיל'],['F','fish','🐟','דג','frog','🐸','צפרדע'],
+ ['G','grapes','🍇','ענבים','goat','🐐','עז'],['H','hat','🎩','כובע','house','🏠','בית'],['I','ice cream','🍦','גלידה','island','🏝️','אי'],
+ ['J','jeans','👖','ג׳ינס','juice','🧃','מיץ'],['K','key','🔑','מפתח','kangaroo','🦘','קנגורו'],['L','lion','🦁','אריה','leaf','🍃','עלה'],
+ ['M','moon','🌙','ירח','monkey','🐒','קוף'],['N','nose','👃','אף','nut','🥜','אגוז'],['O','orange','🍊','תפוז','owl','🦉','ינשוף'],
+ ['P','pig','🐷','חזיר','pizza','🍕','פיצה'],['Q','queen','👸','מלכה','',''],['R','rabbit','🐰','ארנב','rainbow','🌈','קשת'],
+ ['S','sun','☀️','שמש','star','⭐','כוכב'],['T','tree','🌳','עץ','tiger','🐯','נמר'],['U','umbrella','☂️','מטריה','unicorn','🦄','חד־קרן'],
+ ['V','violin','🎻','כינור','van','🚐','טנדר'],['W','whale','🐳','לוויתן','watch','⌚','שעון'],['X','fox','🦊','שועל','box','📦','קופסה'],
+ ['Y','yarn','🧶','צמר','yo-yo','🪀','יו־יו'],['Z','zebra','🦓','זברה','zoo','🦁','גן חיות']
+].map(([l,w,e,h,w2,e2,h2])=>({l,n:l,w,e,h,w2,e2,h2,noFirst:l==='X'}));
+
+const L=EN?EN_:HE, ALL=EN?EN_:HE.concat(FIN), LANG=EN?'en-US':'he-IL', K=EN?'en':'he';
+const showL=x=>EN?`<span class="ltr">${x.l}${x.l.toLowerCase()}</span>`:x.l;
+const sayLetter=x=>EN?[[x.l,'en-US']]:[[x.n,'he-IL']];
+const sayWord=(w)=>EN?[[w,'en-US']]:[[w,'he-IL']];
+const words=()=>L.flatMap(x=>[{x,w:x.w,e:x.e,h:x.h},...(x.w2?[{x,w:x.w2,e:x.e2,h:x.h2}]:[])]);
+
+document.title=EN?'English ABC':'אותיות בעברית';
+$('ttl').textContent=EN?'English ABC':'אותיות בעברית';
+$('mh').textContent=EN?'לומדים אנגלית':'לומדים אותיות';
+$('tip').textContent=EN
+  ?'טיפ להורה: באנגלית הקול הוא באנגלית והמילים מופיעות גם עם תרגום. כדאי להתחיל ב"לומדים אותיות" ולחזור על הצליל של כל אות יחד איתו.'
+  :'טיפ להורה: כדאי להתחיל ב"לומדים אותיות" ולעבור על 4–5 אותיות בכל פעם. "איזו מילה זו?" כבר דורש קריאה — מתאים לסוף גן חובה ולכיתה א׳.';
+
+const MODES=[
+ {m:'explore',t:'לומדים אותיות',s:'לוחצים על אות ושומעים',c:'#2b7cff'},
+ {m:'find',t:'איפה האות?',s:'שומעים אות ומוצאים אותה',c:'#ff7a1a'},
+ {m:'first',t:'במה מתחילה המילה?',s:'רואים תמונה ובוחרים אות',c:'#1fbf6a'},
+ {m:'word',t:'איזו מילה זו?',s:'קוראים ומתאימים לתמונה',c:'#ff5d8f'}];
+function menu(){
+  $('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="background:${o.c}">${o.t}<small>${o.s}</small><i>${o.m==='explore'?'':bestStars(K+o.m)}</i></button>`).join('');
+  show('menu');
+}
+
+// explore
+function explore(){
+  $('tiles').innerHTML=ALL.map((x,k)=>`<button class="tile" data-k="${k}">${showL(x)}<small>${x.e}</small></button>`).join('');
+  detail(0,false);show('explore');
+}
+function detail(k,speak=true){
+  const x=ALL[k];
+  document.querySelectorAll('.tile').forEach((t,i)=>t.classList.toggle('on',i===k));
+  const ws=[[x.w,x.e,x.h],...(x.w2?[[x.w2,x.e2,x.h2]]:[])];
+  $('detail').innerHTML=`<div class="L">${showL(x)}</div><div><div style="font-size:24px;font-weight:900;margin-bottom:8px">${EN?'':esc(x.n)}</div><div class="words">${ws.map(([w,e,h])=>`<div class="word"><span>${e}</span><div class="${EN?'ltr':''}">${esc(w)}${h?`<small>${esc(h)}</small>`:''}</div></div>`).join('')}</div></div>`;
+  if(speak)talk(EN?[[x.l,'en-US'],[`${x.l} is for ${x.w}`,'en-US']]:[[x.n,'he-IL'],[x.fin?`כמו ב${x.w}`:`כמו ${x.w}`,'he-IL']]);
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b){detail(+b.dataset.k);$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+$('detail').addEventListener('click',()=>{const k=[...document.querySelectorAll('.tile')].findIndex(t=>t.classList.contains('on'));if(k>=0)detail(k)});
+$('xBack').addEventListener('click',menu);
+
+// quizzes
+let last=null;
+const pickNew=a=>{let x;do{x=rnd(a)}while(a.length>1&&x===last);last=x;return x};
+const GEN={
+ find(){
+  const x=pickNew(L),o=shuffle([x,...shuffle(L.filter(y=>y!==x)).slice(0,3)]);
+  return {title:'איפה האות?',prompt:`<div class="big">?</div>`,say:[['איפה האות','he-IL'],...sayLetter(x)],cols:4,
+    opts:o.map(y=>({html:showL(y),ok:y===x})),
+    hint:`זו האות של ${x.e} ${x.w}`,afterSay:EN?[[`${x.l} is for ${x.w}`,'en-US']]:[[`${x.n}, כמו ${x.w}`,'he-IL']]};
+ },
+ first(){
+  const pool=words().filter(o=>!o.x.noFirst);let it;do{it=rnd(pool)}while(last&&it.w===last.w);last=it;
+  const o=shuffle([it.x,...shuffle(L.filter(y=>y!==it.x)).slice(0,2)]);
+  return {title:'במה מתחילה המילה?',prompt:`<div class="em">${it.e}</div>`,
+    say:EN?[['במה מתחילה המילה','he-IL'],[it.w,'en-US']]:`במה מתחילה המילה ${it.w}?`,
+    opts:o.map(y=>({html:showL(y),ok:y===it.x})),
+    after:it.w,afterSay:EN?[[`${it.w} starts with ${it.x.l}`,'en-US']]:`${it.w} מתחילה ב${it.x.n.replace(/[\u0591-\u05C7]/g,'')}`,
+    hint:'הקשב לצליל הראשון: '+it.w};
+ },
+ word(){
+  const pool=words();let it;do{it=rnd(pool)}while(last&&it.w===last.w);last=it;
+  const oth=shuffle(pool.filter(o=>o.x!==it.x&&o.w!==it.w)).slice(0,2);
+  return {title:'איזו מילה מתאימה לתמונה?',prompt:`<div class="em">${it.e}</div>`,say:'איזו מילה מתאימה לתמונה?',
+    opts:shuffle([it,...oth]).map(o=>({html:`<span class="${EN?'ltr':''}">${esc(o.w)}</span>`,ok:o===it,cls:'txt'})),
+    after:EN&&it.h?`${it.w} = ${it.h}`:it.w,afterSay:sayWord(it.w),hint:'נסה לקרוא אות אחרי אות'};
+ }};
+
+mountQuiz(menu);
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;if(m==='explore')explore();else{last=null;quiz({key:K+m,gen:GEN[m]})}});
+addEventListener('hashchange',()=>location.reload());
+menu();
+}
+</script>
+</body>
+</html>

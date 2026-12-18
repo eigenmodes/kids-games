@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מושגים</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1fbf6a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+:root{--main:#14a35a}
+.sw{display:inline-block;width:70px;height:70px;border-radius:50%;border:3px solid rgba(0,0,0,.15)}
+.opt .sw{width:min(18vw,90px);height:min(18vw,90px)}
+.prompt .sw{width:130px;height:130px}
+.shp{width:min(20vw,96px);height:min(20vw,96px)}
+.tile .shp{width:56px;height:56px}.tile .sw{width:52px;height:52px}
+.pair{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:10px 12px;font-size:20px;font-weight:900}
+.pair span{font-size:40px}
+.pair b{opacity:.4;font-size:16px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cat{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.play{background:var(--pink);color:#fff;font-weight:900;font-size:22px;border-radius:18px;padding:12px 22px;box-shadow:0 5px 0 #c23a66;min-height:48px}
+.dayn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-size:18px;margin-inline-end:6px}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>מושגים</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2>מה נלמד היום?</h2>
+  <div class="mgrid" id="cats"></div>
+  <div class="tip">טיפ להורה: בכל נושא יש קודם דף היכרות — לוחצים על כל כרטיס ושומעים. רק אחרי זה "בוא נשחק".</div>
+</section>
+<section data-v="learn" class="card hide">
+  <div class="cat"><button class="sm" id="lBack">חזרה</button><h2 id="lT" style="margin:0"></h2><button class="play" id="lPlay">בוא נשחק</button></div>
+  <div id="lBody"></div>
+</section>
+</main>
+<script src="common.js"></script>
+<script>
+{
+const COLORS=[['אדום','#e63946'],['כחול','#2b7cff'],['צהוב','#ffd21f'],['ירוק','#1fbf6a'],['כתום','#ff7a1a'],['סגול','#8b5cf6'],['ורוד','#ff7eb3'],['חום','#8b5a2b'],['שחור','#222'],['לבן','#fff'],['אפור','#9aa1ae']];
+const SH={
+ 'עיגול':'<circle cx="50" cy="50" r="42"/>',
+ 'ריבוע':'<rect x="10" y="10" width="80" height="80" rx="4"/>',
+ 'משולש':'<path d="M50 8 94 88H6z"/>',
+ 'מלבן':'<rect x="4" y="25" width="92" height="50" rx="4"/>',
+ 'כוכב':'<path d="M50 5l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 38l32-3z"/>',
+ 'לב':'<path d="M50 88S8 62 8 34a21 21 0 0 1 42-6 21 21 0 0 1 42 6c0 28-42 54-42 54z"/>',
+ 'אליפסה':'<ellipse cx="50" cy="50" rx="46" ry="30"/>',
+ 'מעוין':'<path d="M50 4 92 50 50 96 8 50z"/>',
+ 'משושה':'<path d="M28 10h44l22 40-22 40H28L6 50z"/>'};
+const SHC=['#e63946','#2b7cff','#ff7a1a','#8b5cf6','#1fbf6a','#ff5d8f','#00b8d9','#f4a300','#14b8a6'];
+const shp=(n,k)=>`<svg class="shp" viewBox="0 0 100 100" fill="${SHC[k%SHC.length]}">${SH[n]}</svg>`;
+const OPP=[['גדול','🐘','קטן','🐭'],['חם','🔥','קר','🧊'],['יום','☀️','לילה','🌙'],['שמח','😀','עצוב','😢'],['מהיר','🐇','איטי','🐢'],['למעלה','⬆️','למטה','⬇️'],['פתוח','🔓','סגור','🔒'],['ער','😃','ישן','😴'],['רועש','📢','שקט','🤫'],['גבוה','🦒','נמוך','🐁'],['כבד','🏋️','קל','🎈'],['רטוב','💦','יבש','🏜️']];
+const BODY=[['עין','👁️'],['אוזן','👂'],['אף','👃'],['פה','👄'],['יד','✋'],['רגל','🦶'],['שיניים','🦷'],['לשון','👅']];
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const SEAS=[['קיץ','☀️'],['סתיו','🍂'],['חורף','🌧️'],['אביב','🌸']];
+const CLUES=[['באיזו עונה הכי חם והולכים לים?','קיץ'],['באיזו עונה יש חופש גדול?','קיץ'],['באיזו עונה יורד גשם ולובשים מעיל?','חורף'],['באיזו עונה חוגגים חנוכה?','חורף'],['באיזו עונה פורחים הרבה פרחים?','אביב'],['באיזו עונה חוגגים פסח?','אביב'],['באיזו עונה העלים נושרים מהעצים?','סתיו'],['באיזו עונה חוגגים ראש השנה וסוכות?','סתיו']];
+const CNT=['🍎','⭐','🐟','🎈','🚗','🌸','🐞','🍪'];
+
+const CATS=[
+ {k:'colors',t:'צבעים',c:'#e63946',s:'אדום, כחול, צהוב…',
+  learn:()=>`<div class="tiles">${COLORS.map(([n,c])=>`<button class="tile" data-say="${n}"><span class="sw" style="background:${c}"></span><small>${n}</small></button>`).join('')}</div>`,
+  gen(){const t=rnd(COLORS),o=shuffle([t,...shuffle(COLORS.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה הצבע ה${t[0]}?`,say:`איפה הצבע ה${t[0]}?`,cols:4,opts:o.map(x=>({html:`<span class="sw" style="background:${x[1]}"></span>`,ok:x===t})),after:t[0]}}},
+ {k:'shapes',t:'צורות',c:'#2b7cff',s:'עיגול, ריבוע, משולש…',
+  learn:()=>`<div class="tiles">${Object.keys(SH).map((n,k)=>`<button class="tile" data-say="${n}">${shp(n,k)}<small>${n}</small></button>`).join('')}</div>`,
+  gen(){const ns=Object.keys(SH),t=rnd(ns),o=shuffle([t,...shuffle(ns.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה ה${t}?`,say:`איפה ה${t}?`,cols:4,opts:o.map(x=>({html:shp(x,ns.indexOf(x)),ok:x===t})),after:t}}},
+ {k:'opp',t:'הפכים',c:'#ff7a1a',s:'גדול וקטן, חם וקר…',
+  learn:()=>`<div class="pairs">${OPP.map(([a,ae,b,be])=>`<button class="pair" data-say="${a} — ${b}"><span>${ae}</span>${a}<b>↔</b><span>${be}</span>${b}</button>`).join('')}</div>`,
+  gen(){const p=rnd(OPP),f=Math.random()<.5,[a,ae,b,be]=f?p:[p[2],p[3],p[0],p[1]];const oth=shuffle(OPP.filter(x=>x!==p)).slice(0,2).map(x=>Math.random()<.5?[x[0],x[1]]:[x[2],x[3]]);
+   return{title:`מה ההפך של ${a}?`,prompt:`<div class="em">${ae}</div>`,say:`מה ההפך של ${a}?`,opts:shuffle([[b,be,1],...oth]).map(([n,e,ok])=>({html:`<span>${e}</span><small>${n}</small>`,ok:!!ok})),after:`${a} — ${b}`,afterSay:`ההפך של ${a} זה ${b}`}}},
+ {k:'body',t:'חלקי הגוף',c:'#ff5d8f',s:'עין, אוזן, אף…',
+  learn:()=>`<div class="tiles">${BODY.map(([n,e])=>`<button class="tile" data-say="${n}">${e}<small>${n}</small></button>`).join('')}</div>`,
+  gen(){const t=rnd(BODY),o=shuffle([t,...shuffle(BODY.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה ה${t[0]}?`,say:`איפה ה${t[0]}?`,cols:4,opts:o.map(x=>({html:x[1],ok:x===t})),after:t[0]}}},
+ {k:'days',t:'ימות השבוע',c:'#8b5cf6',s:'ראשון, שני, שלישי…',
+  learn:()=>`<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${DAYS.map((d,k)=>`<button class="tile" data-say="${k<6?'יום '+d:d}" style="font-size:24px"><span><span class="dayn">${k+1}</span>${d}</span></button>`).join('')}</div>`,
+  gen(){const k=Math.floor(Math.random()*6),after=Math.random()<.6,i=after?k:k+1,ans=after?k+1:k;
+   const o=shuffle([ans,...shuffle([0,1,2,3,4,5,6].filter(x=>x!==ans&&x!==i)).slice(0,2)]);
+   const q=after?`איזה יום בא אחרי ${DAYS[i]}?`:`איזה יום בא לפני ${DAYS[i]}?`;
+   return{title:q,say:q,prompt:`<div class="big" style="font-size:60px">${DAYS[i]}</div>`,opts:o.map(x=>({html:`<small><span class="dayn">${x+1}</span>${DAYS[x]}</small>`,ok:x===ans,cls:'txt'})),after:DAYS[ans],afterSay:after?`אחרי ${DAYS[i]} בא ${DAYS[ans]}`:`לפני ${DAYS[i]} בא ${DAYS[ans]}`}}},
+ {k:'seasons',t:'עונות השנה',c:'#00a3bf',s:'קיץ, סתיו, חורף, אביב',
+  learn:()=>`<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${SEAS.map(([n,e])=>`<button class="tile" data-say="${n}" style="font-size:56px">${e}<small style="font-size:20px">${n}</small></button>`).join('')}</div>`,
+  gen(){const [q,a]=rnd(CLUES);return{title:q,say:q,cols:4,opts:SEAS.map(([n,e])=>({html:`<span>${e}</span><small>${n}</small>`,ok:n===a})),after:a}}},
+ {k:'count',t:'ספירה',c:'#f4a300',s:'כמה יש? עד 10',
+  learn:()=>`<div class="tiles">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="tile" data-say="${n}">${n}<small>${'●'.repeat(n)}</small></button>`).join('')}</div>`,
+  gen(){const n=1+Math.floor(Math.random()*10),e=rnd(CNT),o=shuffle([n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>0&&x<=12)).slice(0,2)]);
+   return{title:'כמה יש?',say:'כמה יש?',prompt:`<div class="row" style="max-width:420px">${e.repeat(n)}</div>`,opts:o.map(x=>({html:x,ok:x===n})),after:String(n),afterSay:String(n),hint:'ספור עם האצבע אחד-אחד'}}}
+];
+
+let cur=null;
+function menu(){$('cats').innerHTML=CATS.map((c,k)=>`<button class="mbtn" data-k="${k}" style="background:${c.c}">${c.t}<small>${c.s}</small><i>${bestStars('c'+c.k)}</i></button>`).join('');show('menu')}
+function learn(k){cur=CATS[k];$('lT').textContent=cur.t;$('lBody').innerHTML=cur.learn();show('learn')}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b)learn(+b.dataset.k)});
+$('lBody').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){talk(b.dataset.say);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:350})}});
+$('lBack').addEventListener('click',menu);
+$('lPlay').addEventListener('click',()=>quiz({key:'c'+cur.k,gen:cur.gen}));
+mountQuiz(menu);
+menu();
+}
+</script>
+</body>
+</html>

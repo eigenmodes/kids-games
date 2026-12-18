@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משחק השעון</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b7cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="משחקי לימוד">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#10a89b,#073b37);--card:light-dark(#fff,#12302d);--ink:light-dark(#13322f,#eefaf8);--soft:light-dark(#e8f6f4,#1c423e);--hr:#ff7a1a;--mn:#2b6cff;--sun:#ffc531;--ok:#1fbf6a;--pink:#ff5d8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.hide{display:none!important}
+.card{background:var(--card);border-radius:28px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;color:#fff;max-width:760px;margin:auto}
+header h1{margin:0;font-size:clamp(26px,6vw,38px);font-weight:900;line-height:1.05}
+.stars{background:var(--sun);color:#3a2a00;font-weight:900;border-radius:999px;padding:8px 16px;font-size:20px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:0 12px 28px}
+</style>
+<style>.homeL{background:rgba(255,255,255,.25);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:8px 14px;font-size:16px;white-space:nowrap}header{flex-wrap:wrap}</style>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>משחק השעון</h1><div class="stars" id="total">★ 0</div></header>
+
+<main>
+<style>
+#menu h2{margin:2px 0 10px;font-size:22px}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.levels button{background:var(--soft);border-radius:16px;padding:10px 2px;font-weight:900;font-size:clamp(13px,3.5vw,18px);min-height:64px;line-height:1.15}
+.levels button b{display:block;font-size:clamp(16px,4.4vw,23px);direction:ltr}
+.levels .on{background:var(--ink);color:var(--card)}
+.modes{display:grid;gap:10px}
+.mode{display:flex;align-items:center;gap:14px;text-align:start;border-radius:22px;padding:14px 18px;color:#fff;font-weight:900;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:72px}
+.mode small{display:block;font-weight:500;font-size:15px;opacity:.95}
+.mode i{font-style:normal;font-size:15px;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 10px;margin-inline-start:auto;white-space:nowrap}
+.tip{margin-top:14px;font-size:15px;opacity:.75}
+</style>
+<section id="menu" class="card">
+  <h2>1. בוחרים רמה</h2>
+  <div class="levels" id="levels"></div>
+  <h2>2. בוחרים משחק</h2>
+  <div class="modes" id="modes">
+    <button class="mode" data-m="read" style="background:var(--mn)"><span>מה השעה?<small>מסתכלים על השעון ובוחרים את השעה</small></span><i id="sr"></i></button>
+    <button class="mode" data-m="set" style="background:var(--hr)"><span>כוון את השעון<small>מזיזים את המחוגים לשעה שכתובה</small></span><i id="ss"></i></button>
+    <button class="mode" data-m="free" style="background:var(--pink)"><span>שעון חופשי<small>משחקים בשעון ורואים מה השעה</small></span></button>
+  </div>
+  <div class="tip">טיפ להורה: להתחיל ב"שעון חופשי" — להזיז ביחד את המחוג הארוך סיבוב שלם ולראות שהמחוג הקצר זז מספר אחד. אחר כך שעות שלמות, ורק אז חצאים ורבעים. ברמות של דקות יש כפתור שסופר יחד איתו: קודם בקפיצות של 5, ואז אחת-אחת.</div>
+</section>
+
+<style>
+#game{display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sm{background:var(--soft);border-radius:16px;padding:10px 16px;font-weight:700;min-height:44px}
+.prog{flex:1;height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .3s}
+.task{text-align:center;font-size:22px;font-weight:900;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
+@media(min-width:640px){.stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
+#clock{width:min(100%,330px);aspect-ratio:1;touch-action:none;user-select:none;cursor:grab}
+#clock text{font-family:Rubik,system-ui,sans-serif;font-weight:900}
+.side{display:grid;gap:10px;justify-items:center;width:100%}
+.lcd{background:#0f1f1d;color:#7dffb0;font-size:clamp(54px,15vw,78px);font-weight:900;line-height:1;border-radius:20px;padding:14px 26px;direction:ltr;letter-spacing:2px;box-shadow:inset 0 0 0 4px #253a37;font-variant-numeric:tabular-nums;min-width:200px;text-align:center}
+.lcd span{color:var(--sun)}
+.words{font-size:22px;font-weight:700;text-align:center;min-height:30px;margin:0}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:15px;font-weight:700;margin:0}
+.legend b{color:var(--hr)}.legend em{font-style:normal;color:var(--mn)}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;width:100%;max-width:340px}
+.ctrl span{text-align:center;font-weight:900}
+.ctrl button{width:56px;height:52px;border-radius:16px;font-size:26px;font-weight:900;color:#fff}
+.ctrl.four{grid-template-columns:auto auto 1fr auto auto}.ctrl.four button{width:52px;font-size:20px}
+.ctrl .x5{display:none}.ctrl.four .x5{display:block}
+.helper{background:var(--soft);border-radius:16px;padding:10px 18px;font-weight:900;min-height:44px}
+.h button{background:var(--hr)}.m button{background:var(--mn)}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.ans button{background:var(--sun);color:#3a2a00;font-size:clamp(30px,9vw,42px);font-weight:900;border-radius:22px;padding:14px 0;box-shadow:0 7px 0 #c99500;direction:ltr}
+.ans .good,.check.good{background:var(--ok);color:#fff;box-shadow:0 7px 0 #128a4a}
+.ans .bad{background:#c9cfdb;color:#6b7280;box-shadow:0 7px 0 #9aa1ae;animation:shake .4s}
+.check{background:var(--pink);color:#fff;font-size:24px;font-weight:900;border-radius:20px;padding:14px 34px;box-shadow:0 6px 0 #c23a66;min-height:44px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.msg{text-align:center;font-size:24px;font-weight:900;min-height:34px;margin:0}
+.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.3)}}
+</style>
+<section id="game" class="card hide">
+  <div class="top"><button class="sm" id="back">חזרה</button><div class="prog" id="progW"><i id="bar"></i></div><button class="sm" id="speak">הקרא</button></div>
+  <p class="task" id="task"></p>
+  <div class="stage">
+    <svg id="clock" viewBox="-125 -125 250 250" aria-label="שעון מחוגים">
+      <circle r="124" fill="var(--hr)"/>
+      <circle r="102" fill="#fff"/>
+      <g id="ticks"></g>
+      <g id="mins"></g>
+      <g id="nums"></g>
+      <g id="hh"><line y1="10" y2="-50" stroke="var(--hr)" stroke-width="11" stroke-linecap="round"/></g>
+      <g id="mh"><line y1="14" y2="-82" stroke="var(--mn)" stroke-width="6" stroke-linecap="round"/><circle cy="-82" r="7" fill="var(--mn)"/></g>
+      <circle r="8" fill="#13322f"/>
+    </svg>
+    <div class="side">
+      <p class="legend"><b>קצר וכתום = שעות</b><em>ארוך וכחול = דקות</em></p>
+      <div class="lcd" id="lcd">3:00</div>
+      <p class="words" id="words"></p>
+      <div class="ctrl h" id="ch"><button data-d="h-1" aria-label="שעה אחורה">−</button><span>שעה</span><button data-d="h1" aria-label="שעה קדימה">+</button></div>
+      <div class="ctrl m" id="cm"><button class="x5" data-d="m-5" aria-label="5 דקות אחורה">−5</button><button data-d="m-1" aria-label="דקות אחורה">−</button><span>דקות</span><button data-d="m1" aria-label="דקות קדימה">+</button><button class="x5" data-d="m5" aria-label="5 דקות קדימה">+5</button></div>
+      <button class="helper" id="counter">עזרה: בוא נספור דקות</button>
+      <button class="check" id="check">בדיקה</button>
+      <div class="ans" id="ans"></div>
+    </div>
+  </div>
+  <p class="msg" id="msg"></p>
+</section>
+
+<style>
+#end{text-align:center}
+#end .big{font-size:64px;color:var(--sun);letter-spacing:4px;line-height:1;margin:10px 0;text-shadow:0 3px 0 #c99500}
+#end h2{font-size:32px;margin:8px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn{background:var(--hr);color:#fff;font-weight:900;font-size:22px;border-radius:20px;padding:14px 24px;box-shadow:0 6px 0 #c2560c;min-height:44px}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+</style>
+<section id="end" class="card hide">
+  <h2 id="endT"></h2><div class="big" id="endS"></div><p id="endP"></p>
+  <div class="row"><button class="btn" id="again">עוד סיבוב</button><button class="btn alt" id="home">לתפריט</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LV=[{s:60,t:'שעות שלמות',e:'3:00'},{s:30,t:'חצאים',e:'3:30'},{s:15,t:'רבעים',e:'3:15'},{s:5,t:'כל 5 דקות',e:'3:25'},{s:1,t:'כל דקה',e:'3:27'}];
+const H=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה'];
+const ROUND=10;
+let S={total:0,best:{},lv:0,mode:'free',i:0,right:0,tries:0,h:12,m:0,tgt:null,opts:[],view:'menu'};
+
+function load(){try{const d=JSON.parse(localStorage.getItem('shaon')||'{}');S.total=d.total||0;S.best=d.best||{};S.lv=d.lv||0}catch(e){}}
+function save(){try{localStorage.setItem('shaon',JSON.stringify({total:S.total,best:S.best,lv:S.lv}))}catch(e){}}
+let ac;
+function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();(ok?[523,659,784]:[300,220]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+k*.11);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+k*.11+.25);o.connect(g).connect(ac.destination);o.start(ac.currentTime+k*.11);o.stop(ac.currentTime+k*.11+.3)})}catch(e){}}
+function talk(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+
+const N=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'];
+const T={20:'עשרים',30:'שלושים',40:'ארבעים',50:'חמישים'};
+const num=n=>n<20?N[n]:T[n-n%10]+(n%10?' ו'+N[n%10]:'');
+const fmt=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+function words(h,m){
+  const n=h%12+1;
+  return {0:`${H[h]} בדיוק`,5:`${H[h]} וחמש דקות`,10:`${H[h]} ועשרה`,15:`${H[h]} ורבע`,20:`${H[h]} ועשרים`,25:`${H[h]} ועשרים וחמש`,30:`${H[h]} וחצי`,35:`${H[h]} שלושים וחמש`,40:`עשרים ל${H[n]}`,45:`רבע ל${H[n]}`,50:`עשרה ל${H[n]}`,55:`חמש ל${H[n]}`}[m]||`${H[h]} ו${num(m)} דקות`;
+}
+
+// clock face
+{
+  const pt=(a,r)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r];
+  $('ticks').innerHTML=Array.from({length:60},(_,k)=>{const big=k%5===0,[x1,y1]=pt(k*6,big?88:94),[x2,y2]=pt(k*6,100);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#13322f" stroke-width="${big?3.5:1.5}"/>`}).join('');
+  $('nums').innerHTML=Array.from({length:12},(_,k)=>{const[x,y]=pt((k+1)*30,72);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="22" fill="#13322f">${k+1}</text>`}).join('');
+  $('mins').innerHTML=Array.from({length:12},(_,k)=>{const[x,y]=pt(k*30,113);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#fff">${String(k*5).padStart(2,'0')}</text>`}).join('');
+}
+
+const stp=()=>S.mode==='free'?(S.lv===4?1:5):LV[S.lv].s;
+function setHands(h,m){
+  $('hh').setAttribute('transform',`rotate(${(h%12)*30+m/2})`);
+  $('mh').setAttribute('transform',`rotate(${m*6})`);
+}
+
+function show(v){S.view=v;['menu','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('total').textContent='★ '+S.total}
+
+function menu(){
+  $('levels').innerHTML=LV.map((l,k)=>`<button data-l="${k}" class="${k===S.lv?'on':''}"><b>${l.e}</b>${l.t}</button>`).join('');
+  const st=m=>{const b=S.best[m+S.lv]||0;return b?'★'.repeat(Math.max(1,Math.round(b/ROUND*3))):''};
+  $('sr').textContent=st('read');$('ss').textContent=st('set');
+  $('sr').classList.toggle('hide',!$('sr').textContent);$('ss').classList.toggle('hide',!$('ss').textContent);
+  show('menu');
+}
+
+function rndTime(){const st=LV[S.lv].s;return {h:1+Math.floor(Math.random()*12),m:st*Math.floor(Math.random()*(60/st))}}
+const same=(a,b)=>a.h===b.h&&a.m===b.m;
+
+function start(mode){S.mode=mode;S.i=0;S.right=0;S.tgt=null;if(mode==='free'){S.h=3;S.m=0;draw()}else next()}
+
+function next(){
+  if(S.i>=ROUND)return end();
+  let t;do{t=rndTime()}while(S.tgt&&same(t,S.tgt));
+  S.tgt=t;S.tries=0;
+  if(S.mode==='read'){
+    const st=LV[S.lv].s,c=[{h:t.h%12+1,m:t.m},{h:(t.h+10)%12+1,m:t.m}];
+    if(st===1)c.push({h:t.h,m:(t.m+1)%60},{h:t.h,m:(t.m+59)%60},{h:t.h,m:(t.m+5)%60},{h:t.h,m:(t.m+55)%60});
+    else if(st<60)c.push({h:t.h,m:(t.m+st)%60},{h:t.h,m:(t.m+60-st)%60});
+    if(t.m%5===0&&t.m>0)c.push({h:t.m/5,m:t.h*5%60});
+    const o=[t];
+    while(o.length<3&&c.length){const x=c.splice(Math.floor(Math.random()*c.length),1)[0];if(!o.some(y=>same(x,y)))o.push(x)}
+    S.opts=o.sort(()=>Math.random()-.5);S.h=t.h;S.m=t.m;
+  }else{S.h=12;S.m=0}
+  draw();
+}
+
+function draw(){
+  const md=S.mode,t=S.tgt;
+  $('progW').classList.toggle('hide',md==='free');
+  $('bar').style.width=(S.i/ROUND*100)+'%';
+  $('mins').style.display=S.lv>=2||md==='free'?'':'none';
+  ['ch','cm'].forEach(i=>$(i).classList.toggle('hide',md==='read'));
+  $('cm').classList.toggle('four',stp()===1);
+  $('counter').classList.toggle('hide',S.lv<3);
+  stopCount();
+  $('check').classList.toggle('hide',md!=='set');$('check').className='check'+(md==='set'?'':' hide');
+  $('ans').classList.toggle('hide',md!=='read');
+  $('msg').textContent='';
+  if(md==='read'){
+    $('task').textContent='מה השעה בשעון?';
+    $('lcd').innerHTML='<span>?:??</span>';$('words').textContent='';
+    $('ans').innerHTML=S.opts.map((o,k)=>`<button data-k="${k}">${fmt(o.h,o.m)}</button>`).join('');
+  }else if(md==='set'){
+    $('task').textContent='כוון את השעון לשעה:';
+    $('lcd').textContent=fmt(t.h,t.m);$('words').textContent=words(t.h,t.m);
+  }else{
+    $('task').textContent='הזז את המחוגים ותראה מה השעה';
+  }
+  update();show('game');
+}
+
+function update(){
+  setHands(S.h,S.m);
+  if(S.mode==='free'){$('lcd').textContent=fmt(S.h,S.m);$('words').textContent=words(S.h,S.m)}
+}
+
+function step(kind,dir){
+  stopCount();
+  if(kind==='h'){S.h=((S.h-1+dir+12)%12)+1}
+  else{const st=stp();let m=S.m+(st===1?dir:Math.sign(dir)*st);while(m>=60){m-=60;S.h=S.h%12+1}while(m<0){m+=60;S.h=(S.h+10)%12+1}S.m=m}
+  update();
+}
+
+// count minutes: by 5s, then by 1s, lighting the ticks
+let cT=null;
+function lightTo(n){[...$('ticks').children].forEach((l,k)=>{const on=k>=1&&k<=n;l.setAttribute('stroke',on?'#ffb000':'#13322f');l.setAttribute('stroke-width',on?5:(k%5?1.5:3.5))})}
+function stopCount(){clearTimeout(cT);cT=null;lightTo(0)}
+function countMin(){
+  stopCount();
+  const m=S.m,seq=[];for(let k=5;k<=m;k+=5)seq.push(k);for(let k=Math.floor(m/5)*5+1;k<=m;k++)seq.push(k);
+  if(!m){$('msg').textContent='המחוג הארוך על 12 — אפס דקות';talk('אפס דקות');return}
+  let i=0;
+  const tick=()=>{const n=seq[i];lightTo(n);$('msg').textContent=i===seq.length-1?`${n} דקות!`:String(n);talk(String(n));
+    if(++i<seq.length)cT=setTimeout(tick,n%5===0&&seq[i]%5===0?750:900);else cT=setTimeout(()=>{lightTo(m)},50)};
+  tick();
+}
+
+// drag the minute hand
+{
+  let drag=false;
+  const ang=e=>{const r=$('clock').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return (Math.atan2(x,-y)*180/Math.PI+360)%360};
+  $('clock').addEventListener('pointerdown',e=>{if(S.mode==='read'||S.view!=='game')return;drag=true;$('clock').setPointerCapture(e.pointerId);move(e)});
+  $('clock').addEventListener('pointermove',e=>drag&&move(e));
+  $('clock').addEventListener('pointerup',()=>{drag=false});
+  $('clock').addEventListener('pointercancel',()=>{drag=false});
+  function move(e){
+    const st=stp();
+    if(st===60)return;stopCount();
+    let m=Math.round(ang(e)/6/st)*st%60;
+    if(m===S.m)return;
+    if(S.m>=45&&m<15)S.h=S.h%12+1;
+    else if(S.m<15&&m>=45)S.h=(S.h+10)%12+1;
+    S.m=m;update();
+  }
+}
+
+function win(){
+  beep(true);if(!S.tries){S.right++;S.total++;save()}
+  $('total').textContent='★ '+S.total;
+  $('msg').textContent=['כל הכבוד!','מעולה!','אלוף!','נכון מאוד!','יופי!'][Math.floor(Math.random()*5)];
+  $('msg').classList.remove('pop');void $('msg').offsetWidth;$('msg').classList.add('pop');
+  $('lcd').textContent=fmt(S.tgt.h,S.tgt.m);$('words').textContent=words(S.tgt.h,S.tgt.m);
+  talk('השעה '+words(S.tgt.h,S.tgt.m));
+  stopCount();S.lock=1;setTimeout(()=>{S.lock=0;S.i++;next()},1900);
+}
+
+function pick(btn){
+  if(S.lock||btn.classList.contains('bad'))return;
+  const o=S.opts[+btn.dataset.k];
+  if(same(o,S.tgt)){btn.classList.add('good');win()}
+  else{btn.classList.add('bad');beep(false);S.tries++;$('msg').textContent='כמעט! קודם המחוג הקצר — איזו שעה?'}
+}
+
+function check(){
+  if(S.lock)return;
+  if(same({h:S.h,m:S.m},S.tgt)){$('check').classList.add('good');win()}
+  else{
+    beep(false);S.tries++;
+    $('check').classList.remove('shake');void $('check').offsetWidth;$('check').classList.add('shake');
+    $('msg').textContent=S.h!==S.tgt.h&&S.m===S.tgt.m?'הדקות נכונות! עכשיו המחוג הקצר':S.m!==S.tgt.m?'בדוק את המחוג הארוך — הדקות':'כמעט!';
+  }
+}
+
+function end(){
+  const n=S.right,st=n>=9?3:n>=6?2:1,k=S.mode+S.lv;
+  S.best[k]=Math.max(S.best[k]||0,n);save();
+  $('endT').textContent=n>=9?'וואו, אלוף השעון!':n>=6?'עבודה יפה!':'כל הכבוד על המאמץ!';
+  $('endS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+  $('endP').textContent=`ענית נכון בפעם הראשונה על ${n} מתוך ${ROUND} שאלות`;
+  show('end');beep(true);
+}
+
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.lv=+b.dataset.l;save();menu()}});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)start(b.dataset.m)});
+['ch','cm'].forEach(i=>$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(b){const d=b.dataset.d;step(d[0],+d.slice(1))}}));
+$('ans').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b)});
+$('check').addEventListener('click',check);
+$('counter').addEventListener('click',countMin);
+$('speak').addEventListener('click',()=>{
+  if(S.mode==='free')talk('השעה '+words(S.h,S.m));
+  else if(S.mode==='set')talk('כוון את השעון ל'+words(S.tgt.h,S.tgt.m));
+  else talk('מה השעה בשעון?');
+});
+$('back').addEventListener('click',()=>{stopCount();menu()});$('home').addEventListener('click',menu);
+$('again').addEventListener('click',()=>start(S.mode));
+
+function boot(d){
+  load();
+  if(d&&d.view==='game'&&d.mode){Object.assign(S,d,{total:S.total,best:S.best,lock:0});draw()}else menu();
+}
+window.claude?.hot?.snapshot?.(()=>({view:S.view,lv:S.lv,mode:S.mode,i:S.i,right:S.right,tries:S.tries,h:S.h,m:S.m,tgt:S.tgt,opts:S.opts}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

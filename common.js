@@ -1,0 +1,122 @@
+// Shared helpers for the learning games: speech, sounds, star bank, quiz engine.
+const $ = i => document.getElementById(i);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const KS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// one star bank shared by the new games
+let STARS = KS.get('kidsStars', 0);
+function paintStars() { const e = $('total'); if (e) e.textContent = '★ ' + STARS; }
+function addStar(n = 1) { STARS += n; KS.set('kidsStars', STARS); paintStars(); }
+
+let AC;
+function beep(ok) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    (ok ? [523, 659, 784] : [300, 220]).forEach((f, k) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + k * .11;
+      o.type = ok ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .3);
+    });
+  } catch (e) {}
+}
+
+// talk('text') or talk('text','en-US') or talk([['שלום','he-IL'],['hello','en-US']])
+function talk(t, lang) {
+  try {
+    speechSynthesis.cancel();
+    const parts = Array.isArray(t) ? t : [[t, lang || 'he-IL']];
+    const voices = speechSynthesis.getVoices();
+    parts.forEach(([txt, lg]) => {
+      if (!txt) return;
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = lg || 'he-IL'; u.rate = .85;
+      const v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    });
+  } catch (e) {}
+}
+
+const PRAISE = ['כל הכבוד!', 'מעולה!', 'אלוף!', 'נכון מאוד!', 'יופי!', 'מדהים!'];
+function show(v) {
+  document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('hide', s.dataset.v !== v));
+  paintStars(); scrollTo(0, 0);
+}
+const best = k => KS.get('best', {})[k] || 0;
+const bestStars = k => '★'.repeat(best(k));
+function saveBest(k, st) { if (!k) return; const b = KS.get('best', {}); b[k] = Math.max(b[k] || 0, st); KS.set('best', b); }
+
+// ---------- quiz engine ----------
+// cfg = { key, n, gen(i) -> { title, prompt(html), say, lang, opts:[{html, ok, cls}], cols, after, afterSay, hint } }
+const Q = { n: 10 };
+function mountQuiz(onMenu) {
+  document.querySelector('main').insertAdjacentHTML('beforeend', `
+  <section id="quiz" data-v="quiz" class="card hide">
+    <div class="top"><button class="sm" id="qBack">חזרה</button><div class="prog"><i id="qBar"></i></div><button class="sm" id="qSpeak">שמע שוב</button></div>
+    <p class="qtitle" id="qTitle"></p>
+    <div class="prompt" id="qPrompt"></div>
+    <div class="opts" id="qOpts"></div>
+    <p class="msg" id="qMsg"></p>
+  </section>
+  <section id="end" data-v="end" class="card hide">
+    <h2 id="endT"></h2><div class="bigS" id="endS"></div><p id="endP"></p>
+    <div class="brow"><button class="btn" id="again">עוד סיבוב</button><button class="btn alt" id="home">לתפריט</button></div>
+  </section>`);
+  $('qOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) qPick(b); });
+  $('qSpeak').addEventListener('click', () => Q.cur && talk(Q.cur.say, Q.cur.lang));
+  $('qBack').addEventListener('click', () => { clearTimeout(Q.t); onMenu(); });
+  $('home').addEventListener('click', onMenu);
+  $('again').addEventListener('click', () => (Q.replay || quiz)(Q.cfg));
+}
+function quiz(cfg) { Q.cfg = cfg; Q.i = 0; Q.right = 0; Q.n = cfg.n || 10; Q.replay = null; qNext(); }
+function qNext() {
+  if (Q.i >= Q.n) return qEnd();
+  Q.tries = 0; Q.lock = 0;
+  const c = Q.cur = Q.cfg.gen(Q.i);
+  $('qTitle').textContent = c.title || '';
+  $('qPrompt').innerHTML = c.prompt || '';
+  $('qOpts').style.setProperty('--n', c.cols || Math.min(c.opts.length, 4));
+  $('qOpts').innerHTML = c.opts.map((o, k) => `<button class="opt ${o.cls || ''}" data-k="${k}">${o.html}</button>`).join('');
+  $('qMsg').textContent = '';
+  $('qBar').style.width = Q.i / Q.n * 100 + '%';
+  show('quiz');
+  if (c.say) setTimeout(() => talk(c.say, c.lang), 250);
+}
+function qPick(btn) {
+  if (Q.lock || btn.classList.contains('bad')) return;
+  const c = Q.cur, o = c.opts[+btn.dataset.k], m = $('qMsg');
+  if (o.ok) {
+    btn.classList.add('good'); beep(true);
+    if (!Q.tries) { Q.right++; addStar(); }
+    m.textContent = c.after || rnd(PRAISE);
+    m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+    if (c.afterSay) talk(c.afterSay, c.afterLang || c.lang);
+    Q.lock = 1; Q.t = setTimeout(() => { Q.i++; qNext(); }, c.wait || 1700);
+  } else {
+    btn.classList.add('bad'); beep(false); Q.tries++;
+    m.textContent = c.hint || 'כמעט! נסה שוב';
+  }
+}
+function qEnd() {
+  const n = Q.right, st = n >= Q.n * .9 ? 3 : n >= Q.n * .6 ? 2 : 1;
+  saveBest(Q.cfg.key, st);
+  endScreen(st, `ענית נכון בפעם הראשונה על ${n} מתוך ${Q.n} שאלות`);
+}
+function endScreen(st, line) {
+  $('endT').textContent = st === 3 ? 'וואו, אלוף!' : st === 2 ? 'עבודה יפה!' : 'כל הכבוד על המאמץ!';
+  $('endS').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('endP').textContent = line;
+  show('end'); beep(true);
+}
+
+// header stars on load
+document.addEventListener('DOMContentLoaded', paintStars);
+// pick voices early (Chrome loads them async)
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
