@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תלבישו אותי</title>
+<meta name="description" content="מלבישים דמות לפי הוראות מצחיקות — לומדים חלקי גוף, מילות יחס, ימין ושמאל.">
+<meta property="og:title" content="תלבישו אותי · משחקי לימוד">
+<meta property="og:description" content="מלבישים דמות לפי הוראות מצחיקות — לומדים חלקי גוף, מילות יחס, ימין ושמאל.">
+<meta property="og:image" content="https://eigenmodes.github.io/kids-games/icon-512.png">
+<meta property="og:url" content="https://eigenmodes.github.io/kids-games/dressup.html">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3ece2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+#game{display:grid;gap:12px}
+.ask{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:24px;background:var(--raised);box-shadow:var(--clay-sm,none);text-align:center}
+.ask .it{font-size:56px;line-height:1;animation:hover 1.6s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-6px) rotate(-6deg)}}
+.ask p{margin:0;font:500 clamp(22px,5.5vw,30px)/1.25 Fredoka,Rubik,system-ui;text-wrap:balance}
+.ask b{color:var(--accent);font-weight:600}
+.stagebox{position:relative;display:grid;place-items:center}
+#guy{width:min(88vw,380px);height:auto;touch-action:manipulation;overflow:visible}
+#guy .hs{fill:transparent;cursor:pointer}
+#guy .hs:focus-visible{outline:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:6 5}
+#guy .ring{fill:none;stroke:var(--accent);stroke-width:4;opacity:0}
+#guy .ring.go{animation:ring .6s ease-out}
+@keyframes ring{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
+#guy .ring.bad{stroke:#b91c1c}
+#guy .worn{font-size:46px;pointer-events:none}
+#guy .worn.new{animation:pop2 .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop2{from{transform:scale(0)}}
+#guy.giggle .bodyg{animation:gig .5s}
+@keyframes gig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#guy .bodyg{transform-origin:150px 380px}
+.sides{position:absolute;left:50%;transform:translateX(-50%);width:min(84vw,440px);top:57%;display:flex;justify-content:space-between;pointer-events:none}
+.sides span{padding:4px 10px;border-radius:12px;background:var(--card);box-shadow:var(--clay-sm,none);font:600 17px Fredoka,Rubik,system-ui;color:var(--ink)}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:8px}
+.gal figure{margin:0;padding:8px;border-radius:18px;background:var(--raised);text-align:center}
+.gal svg{width:100%;height:auto}
+.gal figcaption{font-size:14px;color:var(--ink2)}
+.sec{margin:24px 0 8px;font-size:17px;font-weight:500;color:var(--ink2)}
+.done-box{display:grid;justify-items:center;gap:12px;text-align:center}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>תלבישו אותי</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2>שמים דברים מצחיקים במקומות מצחיקים</h2>
+  <div class="lvls" id="lvls"></div>
+  <div class="sec" id="galT">הגלריה המשונה</div>
+  <div class="gal" id="gal"></div>
+  <div class="tip">טיפ להורה: הדמות אומרת מה לשים ואיפה, והילד לוחץ על המקום הנכון בגוף שלה. ברמת "ימין ושמאל" הכוונה לצד של המסך, כפי שכתוב ליד הדמות, כדי שלא יתבלבלו עם הימין של הדמות. בסוף הדמות המשונה נשמרת בגלריה.</div>
+</section>
+<section data-v="game" id="game" class="card hide">
+  <div class="top"><button class="sm" id="gBack">חזרה</button><div class="prog"><i id="bar"></i></div><button class="sm" id="replay">להשמיע שוב</button></div>
+  <div class="ask" id="ask" aria-live="polite"><span class="it" id="it"></span><p id="txt"></p></div>
+  <div class="stagebox">
+    <div class="sides" id="sides" aria-hidden="true"><span>ימין</span><span>שמאל</span></div>
+    <svg id="guy" viewBox="0 0 300 410" role="group" aria-label="הדמות"></svg>
+  </div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="done-box hide" id="doneBox"><button class="btn" id="finishBtn">לראות את הדמות המשונה</button></div>
+</section>
+</main>
+<script src="players.js"></script>
+<script src="common.js"></script>
+<script>
+{
+// places on the body (x,y in the drawing) and how to say them
+const SP={
+ above:{x:150,y:18,t:'מעל הראש'},head:{x:150,y:56,t:'על הראש'},nose:{x:150,y:118,t:'על האף'},mouth:{x:150,y:150,t:'בתוך הפה'},
+ chin:{x:150,y:196,t:'מתחת לסנטר'},belly:{x:150,y:262,t:'על הבטן'},
+ rhand:{x:262,y:178,t:'ביד שבצד ימין',side:'r'},lhand:{x:38,y:178,t:'ביד שבצד שמאל',side:'l'},
+ rfoot:{x:192,y:372,t:'על הרגל שבצד ימין',side:'r'},lfoot:{x:108,y:372,t:'על הרגל שבצד שמאל',side:'l'},
+ beside:{x:272,y:384,t:'ליד הדמות על הרצפה'}};
+// in RTL the drawing is not mirrored: "right" = right side of the screen
+const ITEMS=[['🎩','הכובע'],['🧦','הגרב'],['👓','המשקפיים'],['🍌','הבננה'],['👟','הנעל'],['🧤','הכפפה'],['🌸','הפרח'],['🐟','הדג'],['🍕','הפיצה'],['🎀','הסרט'],['🧸','הדובי'],['🍩','הסופגנייה'],['🐸','הצפרדע'],['🥕','הגזר']];
+const LV=[
+ {k:'body',t:'חלקי הגוף',s:'"שימו את הכובע על האף"',tone:'#15803d',spots:['head','nose','mouth','belly','hand','foot']},
+ {k:'prep',t:'מעל, מתחת, ליד',s:'"שימו את הדג מתחת לסנטר"',tone:'#2b6cff',spots:['above','head','chin','mouth','beside','belly']},
+ {k:'side',t:'ימין ושמאל',s:'"שימו גרב על הרגל שבצד ימין"',tone:'#8b5cf6',spots:['rhand','lhand','rfoot','lfoot']}];
+const GENERIC={hand:{t:'ביד',ok:['rhand','lhand']},foot:{t:'על הרגל',ok:['rfoot','lfoot']}};
+const N=8;let lv=0,G=null;
+
+function guySVG(worn,inter){
+  const hs=inter?Object.entries(SP).map(([k,p])=>`<circle class="hs" data-s="${k}" cx="${p.x}" cy="${p.y}" r="30" tabindex="0" role="button" aria-label="${p.t}"/><circle class="ring" data-r="${k}" cx="${p.x}" cy="${p.y}" r="26" style="transform-origin:${p.x}px ${p.y}px"/>`).join(''):'';
+  const w=(worn||[]).map((x,i)=>{const p=SP[x.s];return `<text class="worn${inter&&i===worn.length-1&&G&&G.fresh?' new':''}" x="${p.x}" y="${p.y+16}" text-anchor="middle" style="transform-origin:${p.x}px ${p.y}px">${x.e}</text>`}).join('');
+  return `<ellipse cx="150" cy="398" rx="130" ry="10" fill="rgba(150,122,92,.2)"/>
+  <g class="bodyg">
+   <path d="M108 300 104 372M192 300l4 72" stroke="#f2a54a" stroke-width="18" stroke-linecap="round"/>
+   <ellipse cx="104" cy="380" rx="24" ry="12" fill="#c2410c"/><ellipse cx="196" cy="380" rx="24" ry="12" fill="#c2410c"/>
+   <path d="M96 222 44 182M204 222l52-40" stroke="#f2a54a" stroke-width="16" stroke-linecap="round"/>
+   <circle cx="40" cy="178" r="14" fill="#f2a54a"/><circle cx="260" cy="178" r="14" fill="#f2a54a"/>
+   <path d="M150 196c48 0 72 34 72 74s-24 52-72 52-72-12-72-52 24-74 72-74z" fill="#2b6cff"/>
+   <circle cx="150" cy="262" r="5" fill="#1d4ed8"/>
+   <circle cx="150" cy="118" r="70" fill="#f9c98b"/>
+   <path d="M86 92c10-40 50-56 82-48 30 6 50 30 50 50-20-14-40-20-66-18-26 0-46 8-66 16z" fill="#7c4a1e"/>
+   <circle cx="124" cy="108" r="9" fill="#1f1b16"/><circle cx="176" cy="108" r="9" fill="#1f1b16"/><circle cx="127" cy="105" r="3" fill="#fff"/><circle cx="179" cy="105" r="3" fill="#fff"/>
+   <circle cx="150" cy="124" r="9" fill="#e07a5f"/>
+   <path d="M128 148q22 20 44 0" fill="#7f1d1d"/><circle cx="104" cy="138" r="9" fill="#f9a8d4" opacity=".6"/><circle cx="196" cy="138" r="9" fill="#f9a8d4" opacity=".6"/>
+  </g>${w}${hs}`;
+}
+function draw(){ $('guy').innerHTML=guySVG(G.worn,true); }
+
+function menu(){
+  $('lvls').innerHTML=LV.map((l,i)=>`<button class="mbtn" data-l="${i}" style="--tone:${l.tone}">${l.t}<small>${l.s}</small><i>${bestStars('dr'+l.k)}</i></button>`).join('');
+  const gal=KS.get('dressGallery',[]);
+  $('galT').classList.toggle('hide',!gal.length);
+  $('gal').innerHTML=gal.slice().reverse().map(g=>`<figure><svg viewBox="0 0 300 410" aria-hidden="true">${guySVG(g.worn,false)}</svg><figcaption>${esc(g.name||'')}</figcaption></figure>`).join('');
+  show('menu');
+}
+function start(){
+  G={i:0,right:0,worn:[],wrong:[],match:P.isMatch(),used:new Set()};
+  if(G.match){P.startMatch();G.n=4*P.ids().length}else G.n=N;
+  Q.replay=start;
+  $('sides').classList.toggle('hide',LV[lv].k!=='side');$('doneBox').classList.add('hide');$('ask').classList.remove('hide');
+  show('game');next();
+}
+function next(){
+  if(G.i>=G.n)return ready();
+  G.pid=G.match?P.turnPid(G.i):P.soloPid();P.activePid=G.pid;G.tries=0;G.lock=0;G.fresh=false;
+  let it;do{it=rnd(ITEMS)}while(G.used.has(it[0])&&G.used.size<ITEMS.length);G.used.add(it[0]);
+  const sk=rnd(LV[lv].spots),gen=GENERIC[sk];
+  G.q={e:it[0],name:it[1],ok:gen?gen.ok:[sk],t:gen?gen.t:SP[sk].t};
+  $('it').textContent=G.q.e;$('txt').innerHTML=`שימו את ${esc(G.q.name)} <b>${esc(G.q.t)}</b>`;$('msg').textContent='';
+  $('bar').style.width=(G.i/G.n*100)+'%';
+  draw();
+  const say=[[`שימו את ${G.q.name} ${G.q.t}`,'he-IL']];
+  if(G.match){P.bar(G.pid);talk([['התור של '+P.get(G.pid).name,'he-IL'],...say])}else talk(say);
+}
+function ring(k,bad){const r=$('guy').querySelector(`[data-r="${k}"]`);if(!r)return;r.classList.remove('go','bad');void r.getBoundingClientRect();r.classList.add('go');if(bad)r.classList.add('bad')}
+function tap(k){
+  if(G.lock)return;
+  const q=G.q;
+  if(q.ok.includes(k)){
+    G.lock=1;beep(true);ring(k);
+    if(!G.tries){G.right++;addStar();if(G.match)P.point(G.pid)}
+    // replace anything already at that spot
+    G.worn=G.worn.filter(x=>x.s!==k);G.worn.push({e:q.e,s:k});G.fresh=true;draw();
+    const g=$('guy');g.classList.remove('giggle');void g.getBoundingClientRect();g.classList.add('giggle');
+    const fun=['חחח, זה מדגדג!','איזה מצחיק אני!','וואו, איזה סטייל!','אני נראה מוזר!'];
+    const line=rnd(fun);$('msg').textContent=rnd(PRAISE)+' · '+line;talk([[line,'he-IL',1.3,1]]);
+    setTimeout(()=>{G.i++;next()},1900);
+  }else{
+    beep(false);ring(k,true);if(!G.tries)G.wrong.push(`${q.name} ${q.t}`);G.tries++;
+    $('msg').textContent=`לא שם — צריך ${q.t}`;
+    talk([[`לא שם. צריך ${q.t}`,'he-IL']]);
+  }
+}
+function ready(){
+  $('bar').style.width='100%';P.hideBar();$('ask').classList.add('hide');
+  $('msg').textContent='הדמות מוכנה';$('doneBox').classList.remove('hide');
+  talk([['תראו כמה אני מצחיק!','he-IL',1.3,1]]);
+}
+function finish(){
+  const names=G.match?P.ids().map(id=>P.get(id).name).join(' ו'):(P.get(P.soloPid())||{}).name;
+  const gal=KS.get('dressGallery',[]);gal.push({worn:G.worn,name:names,ts:Date.now()});KS.set('dressGallery',gal.slice(-12));
+  const mode=LV[lv].t;
+  if(G.match){P.finishMatch({game:'תלבישו אותי',mode,key:'dr'+LV[lv].k,perPlayer:4,onAgain:start,onMenu:menu});return}
+  const st=G.right>=G.n?3:G.right>=G.n-2?2:1;saveBest('dr'+LV[lv].k,st);
+  P.record({game:'תלבישו אותי',mode,key:'dr'+LV[lv].k,right:G.right,total:G.n,stars:st,wrong:G.wrong});
+  endScreen(st,`${G.right} מתוך ${G.n} במקום הנכון בניסיון הראשון · הדמות נשמרה בגלריה`);
+}
+
+mountQuiz(menu);
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b){lv=+b.dataset.l;start()}});
+$('guy').addEventListener('click',e=>{const h=e.target.closest('.hs');if(h&&G)tap(h.dataset.s)});
+$('guy').addEventListener('keydown',e=>{const h=e.target.closest('.hs');if(h&&G&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(h.dataset.s)}});
+$('finishBtn').addEventListener('click',finish);
+$('replay').addEventListener('click',()=>G&&G.q&&talk([[`שימו את ${G.q.name} ${G.q.t}`,'he-IL']]));
+$('gBack').addEventListener('click',()=>{P.hideBar();menu()});
+menu();
+}
+</script>
+<link rel="stylesheet" href="clay.css">
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

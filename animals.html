@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הפרה שאמרה מיאו</title>
+<meta name="description" content="חיות מתבלבלות בקולות — תופסים מתי זה נכון ומתי זו שטות.">
+<meta property="og:title" content="הפרה שאמרה מיאו · משחקי לימוד">
+<meta property="og:description" content="חיות מתבלבלות בקולות — תופסים מתי זה נכון ומתי זו שטות.">
+<meta property="og:image" content="https://eigenmodes.github.io/kids-games/icon-512.png">
+<meta property="og:url" content="https://eigenmodes.github.io/kids-games/animals.html">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3ece2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.scene{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.ani{font-size:clamp(96px,26vw,150px);line-height:1;animation:talk .9s ease-in-out 2}
+@keyframes talk{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-6deg) scale(1.06)}75%{transform:rotate(5deg) scale(1.03)}}
+.bubble{position:relative;padding:12px 20px;border-radius:24px;background:var(--card);box-shadow:var(--clay-sm,0 1px 2px rgba(0,0,0,.1));font:600 clamp(28px,7vw,40px)/1.15 Fredoka,Rubik,system-ui;color:var(--ink)}
+.bubble.en{font-family:Andika,system-ui,sans-serif;direction:ltr}
+.bubble::before{content:'';position:absolute;top:50%;inset-inline-start:-14px;margin-top:-12px;border:12px solid transparent;border-inline-end-color:var(--card);border-inline-start:0}
+.bubble.alone::before{display:none}
+.yn{font-size:clamp(44px,11vw,64px)}
+.yes{color:#15803d}.no{color:#b91c1c}
+.opt.good .yes,.opt.good .no{color:#fff}
+.opt .nm{font-size:16px;font-weight:500;color:var(--ink2)}
+.opt.good .nm{color:#fff}
+.en{font-family:Andika,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>הפרה שאמרה מיאו</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <h2>החיות התבלבלו!</h2>
+  <div class="mgrid" id="modes"></div>
+  <div class="tip">טיפ להורה: ב"נכון או שטות?" החיה משמיעה קול, ולפעמים זה הקול של חיה אחרת. הילד מחליט אם זה נכון או שטות, ואחר כך שומע את הקול הנכון. ההקראה של הקולות היא בקול של הטאבלט, אז חלק מהקולות יישמעו משעשעים במיוחד, וזה חלק מהכיף.</div>
+</section>
+</main>
+<script src="players.js"></script>
+<script src="common.js"></script>
+<script>
+{
+// emoji, Hebrew name, Hebrew sound, English name, English sound, voice pitch
+const A=[
+ ['🐶','כלב','הב הב','dog','woof woof',1.1],['🐱','חתול','מיאו','cat','meow',1.6],['🐮','פרה','מוווו','cow','moo',.4],
+ ['🦆','ברווז','קוואק קוואק','duck','quack quack',1.5],['🐓','תרנגול','קוקוריקו','rooster','cock a doodle doo',1.4],['🐑','כבשה','מֶהההה','sheep','baa',1.3],
+ ['🐷','חזיר','אוינק אוינק','pig','oink oink',.8],['🐸','צפרדע','קווה קווה','frog','ribbit',.7],['🦁','אריה','גרררר','lion','roar',.3],
+ ['🐍','נחש','סססססס','snake','hiss',1],['🐦','ציפור','ציף ציף','bird','tweet tweet',2],['🐴','סוס','היהיהי','horse','neigh',1.2],
+ ['🐝','דבורה','בזזזזז','bee','buzz',1.5],['🦉','ינשוף','הוּ הוּ','owl','hoo hoo',.6],['🐺','זאב','אווווו','wolf','awoo',.5]
+].map(([e,he,hs,en,es,p])=>({e,he,hs,en,es,p}));
+const SILLY=['אופס!','חחח, שטות!','מה פתאום!','איזה בלבול!'];
+let last=null;
+const pickA=()=>{let a;do{a=rnd(A)}while(a===last);last=a;return a};
+const other=a=>rnd(A.filter(x=>x!==a));
+
+const GEN={
+ tf(i){ // Hebrew: true or silly
+  const a=pickA(),real=Math.random()<.45,src=real?a:other(a);
+  return {title:'נכון או שטות?',prompt:`<div class="scene"><div class="ani">${a.e}</div><div class="bubble">${src.hs}!</div></div>`,
+   say:[[`ה${a.he} עושה`,'he-IL'],[src.hs,'he-IL',src.p,.9],['נכון או שטות?','he-IL']],repeat:[[`ה${a.he} עושה`,'he-IL'],[src.hs,'he-IL',src.p,.9]],cols:2,
+   opts:[{html:'<span class="yn yes">✓</span><small>נכון</small>',ok:real,label:'נכון'},{html:'<span class="yn no">✗</span><small>שטות</small>',ok:!real,label:'שטות'}],
+   item:`${a.he} – ${src.hs}`,after:real?`נכון, ה${a.he} עושה ${a.hs}`:`${rnd(SILLY)} ה${a.he} עושה ${a.hs}`,
+   afterSay:real?[[`נכון! ה${a.he} עושה`,'he-IL'],[a.hs,'he-IL',a.p,.9]]:[[`${rnd(SILLY)} ה${a.he} לא עושה ${src.hs}. ה${a.he} עושה`,'he-IL'],[a.hs,'he-IL',a.p,.9]],wait:3600,hint:'מקשיבים שוב לקול'};
+ },
+ who(i){ // which animal makes this sound
+  const a=pickA(),o=shuffle([a,...shuffle(A.filter(x=>x!==a)).slice(0,3)]);
+  return {title:'מי עושה את הקול הזה?',prompt:`<div class="bubble alone">${a.hs}!</div>`,
+   say:[['מי עושה','he-IL'],[a.hs,'he-IL',a.p,.9]],repeat:[[a.hs,'he-IL',a.p,.9]],cols:4,
+   opts:o.map(x=>({html:`${x.e}<small class="nm">${x.he}</small>`,ok:x===a,label:x.he})),
+   item:a.hs,after:`ה${a.he} עושה ${a.hs}`,afterSay:[[`ה${a.he} עושה`,'he-IL'],[a.hs,'he-IL',a.p,.9]],wait:2600,hint:'מקשיבים שוב'};
+ },
+ ewho(i){
+  const a=pickA(),o=shuffle([a,...shuffle(A.filter(x=>x!==a)).slice(0,3)]);
+  return {title:'Who says this?',prompt:`<div class="bubble alone en">${a.es}!</div>`,
+   say:[...(i===0?[['מי עושה את הקול הזה באנגלית?','he-IL']]:[]),['Who says','en-US'],[a.es,'en-US',a.p,.9]],repeat:[[a.es,'en-US',a.p,.9]],lang:'en-US',cols:4,
+   opts:o.map(x=>({html:`${x.e}<small class="nm en">${x.en}</small>`,ok:x===a,label:x.en})),
+   item:a.es,after:`The ${a.en} says ${a.es} · ${a.he}`,afterSay:[[`The ${a.en} says`,'en-US'],[a.es,'en-US',a.p,.9]],wait:2800,hint:'מקשיבים שוב'};
+ },
+ etf(i){
+  const a=pickA(),real=Math.random()<.45,src=real?a:other(a);
+  return {title:`The ${a.en} says…`,prompt:`<div class="scene"><div class="ani">${a.e}</div><div class="bubble en">${src.es}!</div></div>`,
+   say:[...(i===0?[['באנגלית: נכון או שטות?','he-IL']]:[]),[`The ${a.en} says`,'en-US'],[src.es,'en-US',src.p,.9]],repeat:[[`The ${a.en} says`,'en-US'],[src.es,'en-US',src.p,.9]],cols:2,
+   opts:[{html:'<span class="yn yes">✓</span><small>נכון</small>',ok:real,label:'נכון'},{html:'<span class="yn no">✗</span><small>שטות</small>',ok:!real,label:'שטות'}],
+   item:`${a.en} – ${src.es}`,after:`The ${a.en} says ${a.es}`,afterSay:real?[['Yes!','en-US'],[`The ${a.en} says`,'en-US'],[a.es,'en-US',a.p,.9]]:[['No way!','en-US'],[`The ${a.en} says`,'en-US'],[a.es,'en-US',a.p,.9]],wait:3400,hint:'מקשיבים שוב'};
+ }};
+const MODES=[
+ {m:'tf',t:'נכון או שטות?',s:'"הפרה עושה מיאו?"',tone:'#c2410c',ico:'🐮'},
+ {m:'who',t:'מי עושה את הקול?',s:'שומעים קול ובוחרים חיה',tone:'#15803d',ico:'🐸'},
+ {m:'etf',t:'True or silly?',s:'"The dog says moo?"',tone:'#8b5cf6',ico:'🐶'},
+ {m:'ewho',t:'Who says this?',s:'קולות של חיות באנגלית',tone:'#2b6cff',ico:'🦆'}];
+function menu(){
+  $('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="--tone:${o.tone}">${o.t}<small>${o.s}</small><i>${bestStars('an'+o.m)}</i><span class="ico">${o.ico}</span></button>`).join('');
+  show('menu');
+}
+mountQuiz(menu);
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;last=null;
+  quiz({key:'an'+m,gen:GEN[m],game:'הפרה שאמרה מיאו',label:MODES.find(o=>o.m===m).t})});
+$('qPrompt')&&$('qPrompt').addEventListener('click',e=>{if(e.target.closest('.ani,.bubble')&&Q.cur)talk(Q.cur.repeat||Q.cur.say)});
+menu();
+}
+</script>
+<link rel="stylesheet" href="clay.css">
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

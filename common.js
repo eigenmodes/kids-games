@@ -26,16 +26,16 @@ function beep(ok) {
   } catch (e) {}
 }
 
-// talk('text') or talk('text','en-US') or talk([['שלום','he-IL'],['hello','en-US']])
+// talk('text') or talk('text','en-US') or talk([['שלום','he-IL'],['hello','en-US', pitch, rate]])
 function talk(t, lang) {
   try {
     speechSynthesis.cancel();
     const parts = Array.isArray(t) ? t : [[t, lang || 'he-IL']];
     const voices = speechSynthesis.getVoices();
-    parts.forEach(([txt, lg]) => {
+    parts.forEach(([txt, lg, pitch, rate]) => {
       if (!txt) return;
       const u = new SpeechSynthesisUtterance(txt);
-      u.lang = lg || 'he-IL'; u.rate = .85;
+      u.lang = lg || 'he-IL'; u.rate = rate || .85; if (pitch) u.pitch = pitch;
       const v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()));
       if (v) u.voice = v;
       speechSynthesis.speak(u);
