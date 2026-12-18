@@ -17,6 +17,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
@@ -48,7 +50,7 @@
   <p class="rule">בכל שורה, עמודה וריבוע — כל חיה פעם אחת</p>
   <div class="sgrid" id="sg"></div>
   <div class="pal" id="pal"></div>
-  <p class="msg" id="sMsg">בוחרים משבצת ריקה ואז חיה</p>
+  <p class="msg" id="sMsg" aria-live="polite">בוחרים משבצת ריקה ואז חיה</p>
 </section>
 </main>
 <script src="common.js"></script>
@@ -76,7 +78,7 @@ function genOdd(){
     after:`נכון כל השאר הם ${A.n}`,afterSay:`נכון כל השאר הם ${A.n}`,wait:2300,hint:'מה משותף לשלושה מהם?'};
 }
 // ---------- mini sudoku 4x4 ----------
-const AN=['🐶','🐱','🐰','🐸'];
+const AN=['🐶','🐱','🐰','🐸'],ANN=['כלב','חתול','ארנב','צפרדע'];
 const LV=[{t:'קל',e:5},{t:'בינוני',e:8},{t:'קשה',e:10}];
 let S={lv:KS.get('sudLv',0)};
 function solutions(b,limit=2){
@@ -111,8 +113,8 @@ function newPuzzle(){
 }
 function drawS(){
   $('slv').innerHTML=LV.map((l,k)=>`<button data-l="${k}" class="${k===S.lv?'on':''}">${l.t}</button>`).join('');
-  $('sg').innerHTML=S.b.map((v,i)=>`<button class="cell${S.fix[i]?' fix':''}${i===S.sel?' sel':''}${(i>>2)===1?' r1':''}${(i&3)===1?' c1':''}" data-i="${i}">${v>=0?AN[v]:''}</button>`).join('');
-  $('pal').innerHTML=AN.map((a,k)=>`<button data-v="${k}">${a}</button>`).join('');
+  $('sg').innerHTML=S.b.map((v,i)=>`<button class="cell${S.fix[i]?' fix':''}${i===S.sel?' sel':''}${(i>>2)===1?' r1':''}${(i&3)===1?' c1':''}" data-i="${i}" aria-label="שורה ${(i>>2)+1}, עמודה ${(i&3)+1}: ${v>=0?ANN[v]:'ריק'}">${v>=0?AN[v]:''}</button>`).join('');
+  $('pal').innerHTML=AN.map((a,k)=>`<button data-v="${k}" aria-label="${ANN[k]}">${a}</button>`).join('');
 }
 function place(v){
   const i=S.sel;if(i<0||S.fix[i])return;

@@ -62,14 +62,15 @@ function mountQuiz(onMenu) {
     <p class="qtitle" id="qTitle"></p>
     <div class="prompt" id="qPrompt"></div>
     <div class="opts" id="qOpts"></div>
-    <p class="msg" id="qMsg"></p>
+    <p class="msg" id="qMsg" aria-live="polite"></p>
   </section>
   <section id="end" data-v="end" class="card hide">
     <h2 id="endT"></h2><div class="bigS" id="endS"></div><p id="endP"></p>
     <div class="brow"><button class="btn" id="again">עוד סיבוב</button><button class="btn alt" id="home">לתפריט</button></div>
   </section>`);
   $('qOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) qPick(b); });
-  $('qSpeak').addEventListener('click', () => Q.cur && talk(Q.cur.say, Q.cur.lang));
+  $('qSpeak').addEventListener('click', () => Q.cur && talk(Q.cur.repeat || Q.cur.say, Q.cur.lang));
+  $('qPrompt').addEventListener('click', e => { if (Q.cur && e.target.closest('[data-replay]')) talk(Q.cur.repeat || Q.cur.say, Q.cur.lang); });
   $('qBack').addEventListener('click', () => { clearTimeout(Q.t); onMenu(); });
   $('home').addEventListener('click', onMenu);
   $('again').addEventListener('click', () => (Q.replay || quiz)(Q.cfg));
@@ -82,7 +83,7 @@ function qNext() {
   $('qTitle').textContent = c.title || '';
   $('qPrompt').innerHTML = c.prompt || '';
   $('qOpts').style.setProperty('--n', c.cols || Math.min(c.opts.length, 4));
-  $('qOpts').innerHTML = c.opts.map((o, k) => `<button class="opt ${o.cls || ''}" data-k="${k}">${o.html}</button>`).join('');
+  $('qOpts').innerHTML = c.opts.map((o, k) => `<button class="opt ${o.cls || ''}" data-k="${k}"${o.label ? ` aria-label="${esc(o.label)}"` : ''}>${o.html}</button>`).join('');
   $('qMsg').textContent = '';
   $('qBar').style.width = Q.i / Q.n * 100 + '%';
   show('quiz');

@@ -17,6 +17,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
@@ -54,7 +56,7 @@
 <section data-v="game" class="card hide">
   <div class="bar"><button class="sm" id="gBack">חזרה</button><div class="pl" id="pl"></div><span style="font-weight:500" id="mv"></span></div>
   <div class="board" id="board"></div>
-  <p class="info" id="info"></p>
+  <p class="info" id="info" aria-live="polite"></p>
 </section>
 </main>
 <script src="common.js"></script>

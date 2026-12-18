@@ -17,6 +17,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
@@ -45,7 +47,7 @@
 </style>
 </head>
 <body>
-<header><a href="index.html" class="homeL">כל המשחקים</a><h1 class="en" style="font-weight:500">English Fun</h1><div class="stars" id="total">★ 0</div></header>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1 class="en" style="font-weight:500" translate="no">English Fun</h1><div class="stars" id="total">★ 0</div></header>
 <main>
 <section data-v="menu" class="card">
   <h2>לומדים אנגלית</h2>
@@ -125,7 +127,7 @@ $('lBack').addEventListener('click',menu);
 $('lPlay').addEventListener('click',()=>playTopic(cur));
 
 // ---- games ----
-const SPK='<div class="spk"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></div>';
+const SPK='<button class="spk" data-replay aria-label="להשמיע שוב"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>';
 let last=null;
 function wordQ(pool,tpOf,i){
   let it;do{it=rnd(pool)}while(pool.length>1&&last===it);last=it;
@@ -133,7 +135,7 @@ function wordQ(pool,tpOf,i){
   const opts=shuffle([it,...shuffle(same).slice(0,3)]);
   return{title:'שומעים ובוחרים תמונה',prompt:SPK,cols:4,
     say:i===0?[['שומעים את המילה באנגלית ובוחרים תמונה','he-IL'],[it.w,EN]]:sayEn(it.w),repeat:sayEn(it.w),lang:EN,
-    opts:opts.map(o=>({html:tp.num?`<span class="num">${o.p}</span>`:tp.color?pic(o,tp):o.p,ok:o===it})),
+    opts:opts.map(o=>({label:o.w,html:tp.num?`<span class="num">${o.p}</span>`:tp.color?pic(o,tp):o.p,ok:o===it})),
     after:`${it.w} = ${it.h}`,afterSay:[[it.w,EN],[it.h,'he-IL']],hint:'כמעט, מקשיבים שוב',wait:2000};
 }
 function playTopic(tp){last=null;quiz({key:'en_'+tp.k,gen:i=>wordQ(tp.words,()=>tp,i)})}

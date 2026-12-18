@@ -17,6 +17,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
@@ -73,17 +75,17 @@ const CNT=['🍎','⭐','🐟','🎈','🚗','🌸','🐞','🍪'];
 const CATS=[
  {k:'colors',t:'צבעים',c:'#e63946',s:'אדום, כחול, צהוב…',
   learn:()=>`<div class="tiles">${COLORS.map(([n,c])=>`<button class="tile" data-say="${n}"><span class="sw" style="background:${c}"></span><small>${n}</small></button>`).join('')}</div>`,
-  gen(){const t=rnd(COLORS),o=shuffle([t,...shuffle(COLORS.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה הצבע ה${t[0]}?`,say:`איפה הצבע ה${t[0]}?`,cols:4,opts:o.map(x=>({html:`<span class="sw" style="background:${x[1]}"></span>`,ok:x===t})),after:t[0]}}},
+  gen(){const t=rnd(COLORS),o=shuffle([t,...shuffle(COLORS.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה הצבע ה${t[0]}?`,say:`איפה הצבע ה${t[0]}?`,cols:4,opts:o.map(x=>({label:x[0],html:`<span class="sw" style="background:${x[1]}"></span>`,ok:x===t})),after:t[0]}}},
  {k:'shapes',t:'צורות',c:'#2b7cff',s:'עיגול, ריבוע, משולש…',
   learn:()=>`<div class="tiles">${Object.keys(SH).map((n,k)=>`<button class="tile" data-say="${n}">${shp(n,k)}<small>${n}</small></button>`).join('')}</div>`,
-  gen(){const ns=Object.keys(SH),t=rnd(ns),o=shuffle([t,...shuffle(ns.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה ה${t}?`,say:`איפה ה${t}?`,cols:4,opts:o.map(x=>({html:shp(x,ns.indexOf(x)),ok:x===t})),after:t}}},
+  gen(){const ns=Object.keys(SH),t=rnd(ns),o=shuffle([t,...shuffle(ns.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה ה${t}?`,say:`איפה ה${t}?`,cols:4,opts:o.map(x=>({label:x,html:shp(x,ns.indexOf(x)),ok:x===t})),after:t}}},
  {k:'opp',t:'הפכים',c:'#ff7a1a',s:'גדול וקטן, חם וקר…',
   learn:()=>`<div class="pairs">${OPP.map(([a,ae,b,be])=>`<button class="pair" data-say="${a} — ${b}"><span>${ae}</span>${a}<b>↔</b><span>${be}</span>${b}</button>`).join('')}</div>`,
   gen(){const p=rnd(OPP),f=Math.random()<.5,[a,ae,b,be]=f?p:[p[2],p[3],p[0],p[1]];const oth=shuffle(OPP.filter(x=>x!==p)).slice(0,2).map(x=>Math.random()<.5?[x[0],x[1]]:[x[2],x[3]]);
    return{title:`מה ההפך של ${a}?`,prompt:`<div class="em">${ae}</div>`,say:`מה ההפך של ${a}?`,opts:shuffle([[b,be,1],...oth]).map(([n,e,ok])=>({html:`<span>${e}</span><small>${n}</small>`,ok:!!ok})),after:`${a} — ${b}`,afterSay:`ההפך של ${a} זה ${b}`}}},
  {k:'body',t:'חלקי הגוף',c:'#ff5d8f',s:'עין, אוזן, אף…',
   learn:()=>`<div class="tiles">${BODY.map(([n,e])=>`<button class="tile" data-say="${n}">${e}<small>${n}</small></button>`).join('')}</div>`,
-  gen(){const t=rnd(BODY),o=shuffle([t,...shuffle(BODY.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה ה${t[0]}?`,say:`איפה ה${t[0]}?`,cols:4,opts:o.map(x=>({html:x[1],ok:x===t})),after:t[0]}}},
+  gen(){const t=rnd(BODY),o=shuffle([t,...shuffle(BODY.filter(x=>x!==t)).slice(0,3)]);return{title:`איפה ה${t[0]}?`,say:`איפה ה${t[0]}?`,cols:4,opts:o.map(x=>({label:x[0],html:x[1],ok:x===t})),after:t[0]}}},
  {k:'days',t:'ימות השבוע',c:'#8b5cf6',s:'ראשון, שני, שלישי…',
   learn:()=>`<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${DAYS.map((d,k)=>`<button class="tile" data-say="${k<6?'יום '+d:d}" style="font-size:24px"><span><span class="dayn">${k+1}</span>${d}</span></button>`).join('')}</div>`,
   gen(){const k=Math.floor(Math.random()*6),after=Math.random()<.6,i=after?k:k+1,ans=after?k+1:k;
