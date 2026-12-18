@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2b7cff">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="משחקי לימוד">
@@ -33,13 +33,13 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <body>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;color:#fff;max-width:760px;margin:auto}
-header h1{margin:0;font-size:clamp(26px,6vw,38px);font-weight:900;line-height:1.05}
-.stars{background:var(--sun);color:#3a2a00;font-weight:900;border-radius:999px;padding:8px 16px;font-size:20px;white-space:nowrap}
+header h1{margin:0;font-size:clamp(26px,6vw,38px);font-weight:500;line-height:1.05}
+.stars{background:var(--sun);color:#3a2a00;font-weight:500;border-radius:999px;padding:8px 16px;font-size:20px;white-space:nowrap}
 main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 .card{background:var(--card);border-radius:28px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.15)}
 .hide{display:none!important}
 </style>
-<style>.homeL{background:rgba(255,255,255,.25);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:8px 14px;font-size:16px;white-space:nowrap}header{flex-wrap:wrap}</style>
+<style>.homeL{background:rgba(255,255,255,.25);color:#fff;text-decoration:none;font-weight:500;border-radius:999px;padding:8px 14px;font-size:16px;white-space:nowrap}header{flex-wrap:wrap}</style>
 <header><a href="index.html" class="homeL">כל המשחקים</a><h1>משחק חשבון</h1><div class="stars" id="total">★ 0</div></header>
 
 <main>
@@ -47,13 +47,13 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 #menu h2{margin:4px 0 4px;font-size:26px}
 #menu p{margin:0 0 14px;opacity:.75}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.num{aspect-ratio:1;border-radius:22px;font-size:clamp(28px,8vw,42px);font-weight:900;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18);position:relative;transition:transform .1s}
+.num{aspect-ratio:1;border-radius:22px;font-size:clamp(28px,8vw,42px);font-weight:500;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);position:relative;transition:transform .1s}
 .num:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
-.num small{position:absolute;inset-inline:0;bottom:4px;font-size:12px;font-weight:700;color:#fff;opacity:.95}
+.num small{position:absolute;inset-inline:0;bottom:4px;font-size:12px;font-weight:500;color:#fff;opacity:.95}
 .mix{grid-column:1/-1;aspect-ratio:auto;padding:16px;font-size:24px;background:var(--pink)}
 .tip{margin-top:14px;font-size:15px;opacity:.7}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.modes button{background:var(--soft);border-radius:18px;padding:12px 4px;font-size:clamp(17px,4.6vw,22px);font-weight:900;min-height:56px}
+.modes button{background:var(--soft);border-radius:18px;padding:12px 4px;font-size:clamp(17px,4.6vw,22px);font-weight:500;min-height:56px}
 .modes .on{background:var(--ink);color:var(--card)}
 </style>
 <section id="menu" class="card">
@@ -67,10 +67,10 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 <style>
 #game{display:grid;gap:14px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.back{background:var(--soft);border-radius:16px;padding:10px 16px;font-weight:700;min-height:44px}
+.back{background:var(--soft);border-radius:16px;padding:10px 16px;font-weight:500;min-height:44px}
 .prog{flex:1;height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .3s}
-.q{text-align:center;font-size:clamp(48px,14vw,80px);font-weight:900;line-height:1;margin:4px 0 0;direction:ltr}
+.q{text-align:center;font-size:clamp(48px,14vw,80px);font-weight:500;line-height:1;margin:4px 0 0;direction:ltr}
 .q span{color:var(--pink)}
 .say{text-align:center;font-size:19px;margin:0;opacity:.85}
 .baskets{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -78,29 +78,29 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 .bk.on{border-color:var(--sun);background:light-dark(#fff6d6,#3a3410);transform:scale(1.05)}
 .balls{display:grid;grid-template-columns:repeat(var(--c),18px);gap:5px;justify-content:center}
 .ball{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 18%,transparent 20%),var(--col)}
-.cnt{font-weight:900;font-size:18px;min-height:24px;color:var(--pink)}
+.cnt{font-weight:500;font-size:18px;min-height:24px;color:var(--pink)}
 .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:520px;margin:0 auto;min-height:14px}
 .pile .ball{width:14px;height:14px}
-.ball{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#fff;transition:opacity .2s,transform .2s}
+.ball{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:500;color:#fff;transition:opacity .2s,transform .2s}
 .big .ball,.pile.big .ball{width:28px;height:28px;font-size:14px;cursor:pointer}
 .big .balls{grid-template-columns:repeat(var(--c),28px)}
 .ball.on{box-shadow:0 0 0 3px var(--sun);transform:scale(1.1)}
 .ball.x{opacity:.22;transform:scale(.8)}
 .baskets.big{flex-direction:column;align-items:center;gap:4px}
-.op{line-height:1;align-self:center;font-size:44px;font-weight:900;color:var(--pink)}
-.deal{justify-self:center;background:var(--pink);color:#fff;font-weight:900;font-size:20px;border-radius:18px;padding:12px 22px;box-shadow:0 5px 0 #c23a66;min-height:44px}
+.op{line-height:1;align-self:center;font-size:44px;font-weight:500;color:var(--pink)}
+.deal{justify-self:center;background:var(--pink);color:#fff;font-weight:500;font-size:20px;border-radius:18px;padding:12px 22px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);min-height:44px}
 .deal:disabled{opacity:.4}
-.count{text-align:center;font-weight:700;font-size:18px;min-height:26px;margin:0}
+.count{text-align:center;font-weight:500;font-size:18px;min-height:26px;margin:0}
 .ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ans button{background:var(--sun);color:#3a2a00;font-size:clamp(34px,10vw,52px);font-weight:900;border-radius:24px;padding:14px 0;box-shadow:0 7px 0 #c99500;transition:transform .1s}
+.ans button{background:var(--sun);color:#3a2a00;font-size:clamp(34px,10vw,52px);font-weight:500;border-radius:24px;padding:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);transition:transform .1s}
 .ans button:active{transform:translateY(4px);box-shadow:0 3px 0 #c99500}
-.ans .good{background:var(--ok);color:#fff;box-shadow:0 7px 0 #128a4a}
-.ans .bad{background:#c9cfdb;color:#6b7280;box-shadow:0 7px 0 #9aa1ae;animation:shake .4s}
+.ans .good{background:var(--ok);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
+.ans .bad{background:#c9cfdb;color:#6b7280;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.msg{text-align:center;font-size:26px;font-weight:900;min-height:36px;margin:0}
+.msg{text-align:center;font-size:26px;font-weight:500;min-height:36px;margin:0}
 .pop{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.3)}}
-.sound{background:var(--soft);border-radius:16px;padding:10px 14px;font-weight:700;min-height:44px}
+.sound{background:var(--soft);border-radius:16px;padding:10px 14px;font-weight:500;min-height:44px}
 </style>
 <section id="game" class="card hide">
   <div class="top">
@@ -112,7 +112,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
   <p class="say" id="say"></p>
   <div class="pile" id="pile"></div>
   <div class="baskets" id="baskets"></div>
-  <button class="deal hide" id="deal">חלק כדור לכל סל</button>
+  <button class="deal hide" id="deal">כדור לכל סל</button>
   <p class="count" id="count"></p>
   <div class="ans" id="ans"></div>
   <p class="msg" id="msg"></p>
@@ -123,8 +123,8 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 #end .big{font-size:64px;color:var(--sun);letter-spacing:4px;line-height:1;margin:10px 0;text-shadow:0 3px 0 #c99500}
 #end h2{font-size:32px;margin:8px 0}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.btn{background:var(--pink);color:#fff;font-weight:900;font-size:22px;border-radius:20px;padding:14px 24px;box-shadow:0 6px 0 #c23a66;min-height:44px}
-.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.btn{background:var(--pink);color:#fff;font-weight:500;font-size:22px;border-radius:20px;padding:14px 24px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);min-height:44px}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
 </style>
 <section id="end" class="card hide">
   <h2 id="endT"></h2>
@@ -140,7 +140,7 @@ const COLS=['#ff5d8f','#2b7cff','#1fbf6a','#ff8a00','#8b5cf6','#00b8d9','#e63946
 const ROUND=10,PRE={add:'a',sub:'s',mul:'',div:'d'};
 const TIPS={
  add:'טיפ להורה: לוחצים על הכדורים אחד-אחד והם סופרים. כדאי לעודד אותו להתחיל מהמספר הראשון ולהמשיך ("4… 5, 6, 7") במקום לספור הכול מהתחלה.',
- sub:'טיפ להורה: המספר שבוחרים הוא כמה מורידים. לוחצים "הורד כדור" עד שמורידים הכול, ואז סופרים כמה נשארו.',
+ sub:'טיפ להורה: המספר שבוחרים הוא כמה מורידים. לוחצים "להוריד כדור" עד שמורידים הכול, ואז סופרים כמה נשארו.',
  mul:'טיפ להורה: בכל שאלה אפשר ללחוץ על הסלים — הם סופרים בקפיצות (4, 8, 12…). ככה רואים שכפל זה חיבור שחוזר על עצמו.',
  div:'טיפ להורה: המספר שבוחרים הוא מספר הסלים. לוחצים "חלק כדור לכל סל" — בכל לחיצה כל סל מקבל כדור, עד שהערימה נגמרת.'};
 const $=i=>document.getElementById(i);
@@ -201,18 +201,18 @@ function draw(){
     $('q').innerHTML=`${t} − ${n} = <span>?</span>`;
     $('say').textContent=`יש ${t} כדורים. מורידים ${n}. כמה נשארים?`;
     $('baskets').innerHTML='';
-    $('deal').textContent='הורד כדור';
+    $('deal').textContent='להוריד כדור';
     drawSub();
   }else if(md==='mul'){
     const c=a<=4?a:a<=6?3:a<=8?4:5,col=COLS[(a-1)%10];
     $('q').innerHTML=`${b} × ${a} = <span>?</span>`;
     $('say').textContent=`${b} סלים, ובכל סל ${a} כדורים. כמה כדורים יש בסך הכול?`;
     $('baskets').innerHTML=Array.from({length:b},(_,k)=>{const on=S.tapped.includes(k);return `<button class="bk${on?' on':''}" data-k="${k}" aria-label="סל ${k+1}"><div class="balls" style="--c:${c}">${balls(a,col)}</div><div class="cnt">${on?a*(S.tapped.indexOf(k)+1):''}</div></button>`}).join('');
-    $('count').textContent=S.tapped.length?'ספרנו: '+S.tapped.map((_,i)=>a*(i+1)).join(', '):'לחץ על הסלים כדי לספור';
+    $('count').textContent=S.tapped.length?'ספרנו: '+S.tapped.map((_,i)=>a*(i+1)).join(', '):'לוחצים על הסלים כדי לספור';
   }else{
     $('q').innerHTML=`${r} : ${b} = <span>?</span>`;
     $('say').textContent=`יש ${r} כדורים. מחלקים אותם שווה בשווה ל-${b} סלים. כמה כדורים בכל סל?`;
-    $('deal').textContent='חלק כדור לכל סל';
+    $('deal').textContent='כדור לכל סל';
     drawDiv();
   }
   $('ans').innerHTML=opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');
@@ -220,14 +220,14 @@ function draw(){
   show('game');
 }
 
-function addCount(){$('count').textContent=S.tapped.length?'ספרנו: '+S.tapped.length:'לחץ על הכדורים כדי לספור'}
+function addCount(){$('count').textContent=S.tapped.length?'ספרנו: '+S.tapped.length:'לוחצים על הכדורים כדי לספור'}
 
 function drawSub(){
   const {n,t,ans}=S.cur,d=S.dealt;
   $('pile').className='pile big';
   $('pile').innerHTML=Array.from({length:t},(_,k)=>`<i class="ball${k>=t-d?' x':''}" style="--col:${COLS[4]}"></i>`).join('');
   $('deal').classList.remove('hide');$('deal').disabled=d>=n;
-  $('count').textContent=d===0?'לחץ על הכפתור כדי להוריד כדורים':d>=n?`הורדנו ${n}. נשארו ${ans}!`:`הורדנו ${d} — נשארו ${t-d}`;
+  $('count').textContent=d===0?'לוחצים על הכפתור כדי להוריד כדורים':d>=n?`הורדנו ${n}. נשארו ${ans}!`:`הורדנו ${d} — נשארו ${t-d}`;
 }
 
 function drawDiv(){
@@ -235,7 +235,7 @@ function drawDiv(){
   $('pile').innerHTML=balls(r-b*d,col);
   $('baskets').innerHTML=Array.from({length:b},(_,k)=>`<div class="bk${d?' on':''}"><div class="balls" style="--c:${c}">${balls(d,col)}</div><div class="cnt">${d||''}</div></div>`).join('');
   $('deal').classList.remove('hide');$('deal').disabled=d>=a;
-  $('count').textContent=d===0?'לחץ על הכפתור כדי לחלק':d>=a?`נגמרה הערימה! בכל סל יש ${a}`:`בכל סל יש ${d} — נשארו ${r-b*d} כדורים`;
+  $('count').textContent=d===0?'לוחצים על הכפתור כדי לחלק':d>=a?`נגמרה הערימה בכל סל יש ${a}`:`בכל סל יש ${d} — נשארו ${r-b*d} כדורים`;
 }
 
 function deal(){
@@ -261,7 +261,7 @@ function tapBasket(k){
 }
 
 const SAY={add:c=>`${c.n} ועוד ${c.m} זה ${c.ans}`,sub:c=>`${c.t} פחות ${c.n} זה ${c.ans}`,mul:c=>`${c.b} כפול ${c.a} זה ${c.r}`,div:c=>`${c.r} לחלק ל-${c.b} זה ${c.a}`};
-const HINT={add:'כמעט! נסה לספור את הכדורים',sub:'כמעט! נסה להוריד את הכדורים',mul:'כמעט! נסה לספור את הסלים',div:'כמעט! נסה לחלק את הכדורים'};
+const HINT={add:'כמעט, סופרים שוב את הכדורים',sub:'כמעט, מורידים את הכדורים וסופרים',mul:'כמעט, סופרים שוב את הסלים',div:'כמעט, מחלקים את הכדורים וסופרים'};
 
 function answer(btn){
   const o=+btn.dataset.o,c=S.cur;
@@ -270,7 +270,7 @@ function answer(btn){
     btn.classList.add('good');beep(true);
     if(!S.tries){S.right++;S.total++;save()}
     $('total').textContent='★ '+S.total;
-    $('msg').textContent=['כל הכבוד!','מעולה!','אלוף!','נכון מאוד!','יופי!'][Math.floor(Math.random()*5)];
+    $('msg').textContent=['כל הכבוד','מעולה','מצוין','נכון מאוד','יופי'][Math.floor(Math.random()*5)];
     $('msg').classList.remove('pop');void $('msg').offsetWidth;$('msg').classList.add('pop');
     talk(SAY[c.md](c));
     $('ans').dataset.lock=1;
@@ -286,7 +286,7 @@ function answer(btn){
 function end(){
   const n=S.right,st=n>=9?3:n>=6?2:1;
   if(S.table){const k=key(S.table);S.best[k]=Math.max(S.best[k]||0,n)}save();
-  $('endT').textContent=n>=9?'וואו, אלוף החשבון!':n>=6?'עבודה יפה!':'כל הכבוד על המאמץ!';
+  $('endT').textContent=n>=9?'שלושה כוכבים':n>=6?'עבודה יפה':'כל הכבוד על המאמץ';
   $('endS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
   $('endP').textContent=`ענית נכון בפעם הראשונה על ${n} מתוך ${ROUND} שאלות`;
   $('bar').style.width='100%';
@@ -314,6 +314,7 @@ window.claude?.hot?.snapshot?.(()=>({view:S.view,mode:S.mode,table:S.table,i:S.i
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
+<link rel="stylesheet" href="legacy.css">
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

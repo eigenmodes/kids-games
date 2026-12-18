@@ -43,7 +43,7 @@ function talk(t, lang) {
   } catch (e) {}
 }
 
-const PRAISE = ['כל הכבוד!', 'מעולה!', 'אלוף!', 'נכון מאוד!', 'יופי!', 'מדהים!'];
+const PRAISE = ['כל הכבוד', 'מעולה', 'מצוין', 'נכון מאוד', 'יופי'];
 function show(v) {
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('hide', s.dataset.v !== v));
   paintStars(); scrollTo(0, 0);
@@ -58,7 +58,7 @@ const Q = { n: 10 };
 function mountQuiz(onMenu) {
   document.querySelector('main').insertAdjacentHTML('beforeend', `
   <section id="quiz" data-v="quiz" class="card hide">
-    <div class="top"><button class="sm" id="qBack">חזרה</button><div class="prog"><i id="qBar"></i></div><button class="sm" id="qSpeak">שמע שוב</button></div>
+    <div class="top"><button class="sm" id="qBack">חזרה</button><div class="prog"><i id="qBar"></i></div><button class="sm" id="qSpeak">להשמיע שוב</button></div>
     <p class="qtitle" id="qTitle"></p>
     <div class="prompt" id="qPrompt"></div>
     <div class="opts" id="qOpts"></div>
@@ -100,7 +100,7 @@ function qPick(btn) {
     Q.lock = 1; Q.t = setTimeout(() => { Q.i++; qNext(); }, c.wait || 1700);
   } else {
     btn.classList.add('bad'); beep(false); Q.tries++;
-    m.textContent = c.hint || 'כמעט! נסה שוב';
+    m.textContent = c.hint || 'כמעט, עוד ניסיון';
     if (c.repeat) setTimeout(() => talk(c.repeat, c.lang), 450);
   }
 }
@@ -110,7 +110,7 @@ function qEnd() {
   endScreen(st, `ענית נכון בפעם הראשונה על ${n} מתוך ${Q.n} שאלות`);
 }
 function endScreen(st, line) {
-  $('endT').textContent = st === 3 ? 'וואו, אלוף!' : st === 2 ? 'עבודה יפה!' : 'כל הכבוד על המאמץ!';
+  $('endT').textContent = st === 3 ? 'שלושה כוכבים' : st === 2 ? 'עבודה יפה' : 'כל הכבוד על המאמץ';
   $('endS').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
   $('endP').textContent = line;
   show('end'); beep(true);

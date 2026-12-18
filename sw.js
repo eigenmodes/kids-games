@@ -1,6 +1,6 @@
 // Offline cache for the learning games. Bump VERSION after changing any file.
-const VERSION = 'games-v4';
-const FILES = ['./', 'index.html', 'math.html', 'clock.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'common.css', 'common.js', 'letters.html', 'concepts.html', 'memory.html', 'logic.html', 'english.html'];
+const VERSION = 'games-v5';
+const FILES = ['./', 'index.html', 'math.html', 'clock.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'common.css', 'common.js', 'letters.html', 'concepts.html', 'memory.html', 'logic.html', 'english.html', 'legacy.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

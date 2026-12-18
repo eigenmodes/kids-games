@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1fbf6a">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -20,19 +20,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-:root{--main:#14a35a}
 .sw{display:inline-block;width:70px;height:70px;border-radius:50%;border:3px solid rgba(0,0,0,.15)}
 .opt .sw{width:min(18vw,90px);height:min(18vw,90px)}
 .prompt .sw{width:130px;height:130px}
 .shp{width:min(20vw,96px);height:min(20vw,96px)}
 .tile .shp{width:56px;height:56px}.tile .sw{width:52px;height:52px}
-.pair{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:10px 12px;font-size:20px;font-weight:900}
+.pair{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:19px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}.pair:hover{background:var(--raised)}
 .pair span{font-size:40px}
-.pair b{opacity:.4;font-size:16px}
+.pair b{color:var(--muted);font-weight:400;font-size:16px}
 .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .cat{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.play{background:var(--pink);color:#fff;font-weight:900;font-size:22px;border-radius:18px;padding:12px 22px;box-shadow:0 5px 0 #c23a66;min-height:48px}
-.dayn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-size:18px;margin-inline-end:6px}
+.play{background:var(--accent);color:#fff;font-weight:500;font-size:20px;border-radius:12px;padding:0 24px;min-height:48px}
+.dayn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--raised);color:var(--ink2);font-size:17px;font-variant-numeric:tabular-nums;margin-inline-end:8px}
 </style>
 </head>
 <body>
@@ -44,7 +43,7 @@
   <div class="tip">טיפ להורה: בכל נושא יש קודם דף היכרות — לוחצים על כל כרטיס ושומעים. רק אחרי זה "בוא נשחק".</div>
 </section>
 <section data-v="learn" class="card hide">
-  <div class="cat"><button class="sm" id="lBack">חזרה</button><h2 id="lT" style="margin:0"></h2><button class="play" id="lPlay">בוא נשחק</button></div>
+  <div class="cat"><button class="sm" id="lBack">חזרה</button><h2 id="lT" style="margin:0"></h2><button class="play" id="lPlay">למשחק</button></div>
   <div id="lBody"></div>
 </section>
 </main>
@@ -97,11 +96,11 @@ const CATS=[
  {k:'count',t:'ספירה',c:'#f4a300',s:'כמה יש? עד 10',
   learn:()=>`<div class="tiles">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="tile" data-say="${n}">${n}<small>${'●'.repeat(n)}</small></button>`).join('')}</div>`,
   gen(){const n=1+Math.floor(Math.random()*10),e=rnd(CNT),o=shuffle([n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>0&&x<=12)).slice(0,2)]);
-   return{title:'כמה יש?',say:'כמה יש?',prompt:`<div class="row" style="max-width:420px">${e.repeat(n)}</div>`,opts:o.map(x=>({html:x,ok:x===n})),after:String(n),afterSay:String(n),hint:'ספור עם האצבע אחד-אחד'}}}
+   return{title:'כמה יש?',say:'כמה יש?',prompt:`<div class="row" style="max-width:420px">${e.repeat(n)}</div>`,opts:o.map(x=>({html:x,ok:x===n})),after:String(n),afterSay:String(n),hint:'סופרים עם האצבע אחד-אחד'}}}
 ];
 
 let cur=null;
-function menu(){$('cats').innerHTML=CATS.map((c,k)=>`<button class="mbtn" data-k="${k}" style="background:${c.c}">${c.t}<small>${c.s}</small><i>${bestStars('c'+c.k)}</i></button>`).join('');show('menu')}
+function menu(){$('cats').innerHTML=CATS.map((c,k)=>`<button class="mbtn" data-k="${k}" style="--tone:${c.c}">${c.t}<small>${c.s}</small><i>${bestStars('c'+c.k)}</i></button>`).join('');show('menu')}
 function learn(k){cur=CATS[k];$('lT').textContent=cur.t;$('lBody').innerHTML=cur.learn();show('learn')}
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b)learn(+b.dataset.k)});
 $('lBody').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){talk(b.dataset.say);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:350})}});

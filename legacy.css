@@ -1,0 +1,64 @@
+/* Brings the math and clock games onto the shared design (see common.css).
+   Loaded last on those two pages. Principles adapted from unslop by @heydamir, CC BY 4.0. */
+:root,:root[data-theme]{
+  color-scheme:light;
+  --bg:#f7f4ee;--card:#fffdf9;--raised:#efe9df;--line:rgba(31,27,22,.09);
+  --ink:#1f1b16;--ink2:#5e554a;--muted:#7b7266;
+  --accent:#c2410c;--accent-soft:#fbe6da;--star:#d99a00;--ok:#16a34a;
+  --soft:var(--raised);--sun:var(--star);--pink:var(--accent);
+  --ease:cubic-bezier(.22,1,.36,1)
+}
+body{background:var(--bg);color:var(--ink);font-weight:400}
+button{transition:background-color .15s var(--ease),transform .15s var(--ease),opacity .15s var(--ease)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header{color:var(--ink);padding:16px 24px;max-width:960px}
+header h1{font-size:28px;font-weight:500;line-height:1.2}
+.homeL{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:500}
+.stars{background:none;color:var(--ink);font-weight:500;padding:0;font-variant-numeric:tabular-nums}
+.stars::first-letter{color:var(--star)}
+main{max-width:960px}
+.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.06),inset 0 0 0 1px var(--line)}
+.card h2,#menu h2{font-weight:500}
+.tip{color:var(--ink2);opacity:1;line-height:1.6}
+
+/* menu tiles and segmented controls */
+.num,.num[style]{background:var(--card)!important;color:var(--ink);font-weight:500;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
+.num:hover{background:var(--raised)!important}
+.num small{color:var(--star);bottom:8px}
+.mix,.num.mix{background:var(--ink)!important;color:var(--card);font-size:20px}
+.modes button,.levels button{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;font-weight:500;color:var(--ink2)}
+.modes .on,.levels .on{background:var(--ink);color:var(--card);box-shadow:none}
+.levels button b{font-weight:500}
+.mode,.mode[style]{background:var(--card)!important;color:var(--ink);border-radius:16px;font-weight:500;font-size:22px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);padding:16px 20px}
+.mode:hover{background:var(--raised)!important}
+.mode small{color:var(--ink2);font-weight:400}
+.mode i{background:none;color:var(--star);letter-spacing:2px}
+
+/* game chrome */
+.back,.sound,.sm,.helper{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;font-weight:500;color:var(--ink)}
+.prog{height:8px;background:var(--raised);border-radius:4px}
+.prog i{background:var(--accent);border-radius:4px}
+.q,.task{font-weight:500}
+.q span{color:var(--accent)}
+.say{color:var(--ink2);opacity:1}
+.bk{background:var(--raised);border-radius:16px}
+.bk.on{background:var(--accent-soft);border-color:var(--accent);transform:none}
+.cnt,.op{color:var(--accent);font-weight:500}
+.count{color:var(--ink2);font-weight:500}
+.ans button{background:var(--card);color:var(--ink);font-weight:500;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
+.ans button:hover{background:var(--raised)}
+.ans .good,.check.good{background:var(--ok);color:#fff;box-shadow:none}
+.ans .bad{background:var(--raised);color:var(--muted);box-shadow:none;opacity:.5}
+.deal,.check,.btn{background:var(--accent);color:#fff;font-weight:500;border-radius:12px;box-shadow:none}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.msg{font-weight:500}
+.pop{animation:rise .4s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#end .big{color:var(--star);text-shadow:none;letter-spacing:8px}
+#end h2{font-weight:500}
+.legend{font-weight:500}
+.lcd{font-weight:500}
+.ctrl span{font-weight:500}

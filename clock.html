@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2b7cff">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="משחקי לימוד">
@@ -34,22 +34,22 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <body>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;color:#fff;max-width:760px;margin:auto}
-header h1{margin:0;font-size:clamp(26px,6vw,38px);font-weight:900;line-height:1.05}
-.stars{background:var(--sun);color:#3a2a00;font-weight:900;border-radius:999px;padding:8px 16px;font-size:20px;white-space:nowrap}
+header h1{margin:0;font-size:clamp(26px,6vw,38px);font-weight:500;line-height:1.05}
+.stars{background:var(--sun);color:#3a2a00;font-weight:500;border-radius:999px;padding:8px 16px;font-size:20px;white-space:nowrap}
 main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 </style>
-<style>.homeL{background:rgba(255,255,255,.25);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:8px 14px;font-size:16px;white-space:nowrap}header{flex-wrap:wrap}</style>
+<style>.homeL{background:rgba(255,255,255,.25);color:#fff;text-decoration:none;font-weight:500;border-radius:999px;padding:8px 14px;font-size:16px;white-space:nowrap}header{flex-wrap:wrap}</style>
 <header><a href="index.html" class="homeL">כל המשחקים</a><h1>משחק השעון</h1><div class="stars" id="total">★ 0</div></header>
 
 <main>
 <style>
 #menu h2{margin:2px 0 10px;font-size:22px}
 .levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}
-.levels button{background:var(--soft);border-radius:16px;padding:10px 2px;font-weight:900;font-size:clamp(13px,3.5vw,18px);min-height:64px;line-height:1.15}
+.levels button{background:var(--soft);border-radius:16px;padding:10px 2px;font-weight:500;font-size:clamp(13px,3.5vw,18px);min-height:64px;line-height:1.15}
 .levels button b{display:block;font-size:clamp(16px,4.4vw,23px);direction:ltr}
 .levels .on{background:var(--ink);color:var(--card)}
 .modes{display:grid;gap:10px}
-.mode{display:flex;align-items:center;gap:14px;text-align:start;border-radius:22px;padding:14px 18px;color:#fff;font-weight:900;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:72px}
+.mode{display:flex;align-items:center;gap:14px;text-align:start;border-radius:22px;padding:14px 18px;color:#fff;font-weight:500;font-size:24px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);min-height:72px}
 .mode small{display:block;font-weight:500;font-size:15px;opacity:.95}
 .mode i{font-style:normal;font-size:15px;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 10px;margin-inline-start:auto;white-space:nowrap}
 .tip{margin-top:14px;font-size:15px;opacity:.75}
@@ -60,7 +60,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
   <h2>2. בוחרים משחק</h2>
   <div class="modes" id="modes">
     <button class="mode" data-m="read" style="background:var(--mn)"><span>מה השעה?<small>מסתכלים על השעון ובוחרים את השעה</small></span><i id="sr"></i></button>
-    <button class="mode" data-m="set" style="background:var(--hr)"><span>כוון את השעון<small>מזיזים את המחוגים לשעה שכתובה</small></span><i id="ss"></i></button>
+    <button class="mode" data-m="set" style="background:var(--hr)"><span>כיוון השעון<small>מזיזים את המחוגים לשעה שכתובה</small></span><i id="ss"></i></button>
     <button class="mode" data-m="free" style="background:var(--pink)"><span>שעון חופשי<small>משחקים בשעון ורואים מה השעה</small></span></button>
   </div>
   <div class="tip">טיפ להורה: להתחיל ב"שעון חופשי" — להזיז ביחד את המחוג הארוך סיבוב שלם ולראות שהמחוג הקצר זז מספר אחד. אחר כך שעות שלמות, ורק אז חצאים ורבעים. ברמות של דקות יש כפתור שסופר יחד איתו: קודם בקפיצות של 5, ואז אחת-אחת.</div>
@@ -69,35 +69,35 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 <style>
 #game{display:grid;gap:12px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.sm{background:var(--soft);border-radius:16px;padding:10px 16px;font-weight:700;min-height:44px}
+.sm{background:var(--soft);border-radius:16px;padding:10px 16px;font-weight:500;min-height:44px}
 .prog{flex:1;height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .3s}
-.task{text-align:center;font-size:22px;font-weight:900;margin:0}
+.task{text-align:center;font-size:22px;font-weight:500;margin:0}
 .stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
 @media(min-width:640px){.stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
 #clock{width:min(100%,330px);aspect-ratio:1;touch-action:none;user-select:none;cursor:grab}
-#clock text{font-family:Rubik,system-ui,sans-serif;font-weight:900}
+#clock text{font-family:Rubik,system-ui,sans-serif;font-weight:500}
 .side{display:grid;gap:10px;justify-items:center;width:100%}
-.lcd{background:#0f1f1d;color:#7dffb0;font-size:clamp(54px,15vw,78px);font-weight:900;line-height:1;border-radius:20px;padding:14px 26px;direction:ltr;letter-spacing:2px;box-shadow:inset 0 0 0 4px #253a37;font-variant-numeric:tabular-nums;min-width:200px;text-align:center}
+.lcd{background:#0f1f1d;color:#7dffb0;font-size:clamp(54px,15vw,78px);font-weight:500;line-height:1;border-radius:20px;padding:14px 26px;direction:ltr;letter-spacing:2px;box-shadow:inset 0 0 0 4px #253a37;font-variant-numeric:tabular-nums;min-width:200px;text-align:center}
 .lcd span{color:var(--sun)}
-.words{font-size:22px;font-weight:700;text-align:center;min-height:30px;margin:0}
-.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:15px;font-weight:700;margin:0}
+.words{font-size:22px;font-weight:500;text-align:center;min-height:30px;margin:0}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:15px;font-weight:500;margin:0}
 .legend b{color:var(--hr)}.legend em{font-style:normal;color:var(--mn)}
 .ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;width:100%;max-width:340px}
-.ctrl span{text-align:center;font-weight:900}
-.ctrl button{width:56px;height:52px;border-radius:16px;font-size:26px;font-weight:900;color:#fff}
+.ctrl span{text-align:center;font-weight:500}
+.ctrl button{width:56px;height:52px;border-radius:16px;font-size:26px;font-weight:500;color:#fff}
 .ctrl.four{grid-template-columns:auto auto 1fr auto auto}.ctrl.four button{width:52px;font-size:20px}
 .ctrl .x5{display:none}.ctrl.four .x5{display:block}
-.helper{background:var(--soft);border-radius:16px;padding:10px 18px;font-weight:900;min-height:44px}
+.helper{background:var(--soft);border-radius:16px;padding:10px 18px;font-weight:500;min-height:44px}
 .h button{background:var(--hr)}.m button{background:var(--mn)}
 .ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
-.ans button{background:var(--sun);color:#3a2a00;font-size:clamp(30px,9vw,42px);font-weight:900;border-radius:22px;padding:14px 0;box-shadow:0 7px 0 #c99500;direction:ltr}
-.ans .good,.check.good{background:var(--ok);color:#fff;box-shadow:0 7px 0 #128a4a}
-.ans .bad{background:#c9cfdb;color:#6b7280;box-shadow:0 7px 0 #9aa1ae;animation:shake .4s}
-.check{background:var(--pink);color:#fff;font-size:24px;font-weight:900;border-radius:20px;padding:14px 34px;box-shadow:0 6px 0 #c23a66;min-height:44px}
+.ans button{background:var(--sun);color:#3a2a00;font-size:clamp(30px,9vw,42px);font-weight:500;border-radius:22px;padding:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);direction:ltr}
+.ans .good,.check.good{background:var(--ok);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
+.ans .bad{background:#c9cfdb;color:#6b7280;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);animation:shake .4s}
+.check{background:var(--pink);color:#fff;font-size:24px;font-weight:500;border-radius:20px;padding:14px 34px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);min-height:44px}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.msg{text-align:center;font-size:24px;font-weight:900;min-height:34px;margin:0}
+.msg{text-align:center;font-size:24px;font-weight:500;min-height:34px;margin:0}
 .pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.3)}}
 </style>
 <section id="game" class="card hide">
@@ -120,7 +120,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
       <p class="words" id="words"></p>
       <div class="ctrl h" id="ch"><button data-d="h-1" aria-label="שעה אחורה">−</button><span>שעה</span><button data-d="h1" aria-label="שעה קדימה">+</button></div>
       <div class="ctrl m" id="cm"><button class="x5" data-d="m-5" aria-label="5 דקות אחורה">−5</button><button data-d="m-1" aria-label="דקות אחורה">−</button><span>דקות</span><button data-d="m1" aria-label="דקות קדימה">+</button><button class="x5" data-d="m5" aria-label="5 דקות קדימה">+5</button></div>
-      <button class="helper" id="counter">עזרה: בוא נספור דקות</button>
+      <button class="helper" id="counter">סופרים דקות ביחד</button>
       <button class="check" id="check">בדיקה</button>
       <div class="ans" id="ans"></div>
     </div>
@@ -133,8 +133,8 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 #end .big{font-size:64px;color:var(--sun);letter-spacing:4px;line-height:1;margin:10px 0;text-shadow:0 3px 0 #c99500}
 #end h2{font-size:32px;margin:8px 0}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.btn{background:var(--hr);color:#fff;font-weight:900;font-size:22px;border-radius:20px;padding:14px 24px;box-shadow:0 6px 0 #c2560c;min-height:44px}
-.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.btn{background:var(--hr);color:#fff;font-weight:500;font-size:22px;border-radius:20px;padding:14px 24px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line);min-height:44px}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
 </style>
 <section id="end" class="card hide">
   <h2 id="endT"></h2><div class="big" id="endS"></div><p id="endP"></p>
@@ -227,10 +227,10 @@ function draw(){
     $('lcd').innerHTML='<span>?:??</span>';$('words').textContent='';
     $('ans').innerHTML=S.opts.map((o,k)=>`<button data-k="${k}">${fmt(o.h,o.m)}</button>`).join('');
   }else if(md==='set'){
-    $('task').textContent='כוון את השעון לשעה:';
+    $('task').textContent='מכוונים את השעון לשעה:';
     $('lcd').textContent=fmt(t.h,t.m);$('words').textContent=words(t.h,t.m);
   }else{
-    $('task').textContent='הזז את המחוגים ותראה מה השעה';
+    $('task').textContent='מזיזים את המחוגים ורואים מה השעה';
   }
   update();show('game');
 }
@@ -256,7 +256,7 @@ function countMin(){
   const m=S.m,seq=[];for(let k=5;k<=m;k+=5)seq.push(k);for(let k=Math.floor(m/5)*5+1;k<=m;k++)seq.push(k);
   if(!m){$('msg').textContent='המחוג הארוך על 12 — אפס דקות';talk('אפס דקות');return}
   let i=0;
-  const tick=()=>{const n=seq[i];lightTo(n);$('msg').textContent=i===seq.length-1?`${n} דקות!`:String(n);talk(String(n));
+  const tick=()=>{const n=seq[i];lightTo(n);$('msg').textContent=i===seq.length-1?`${n} דקות`:String(n);talk(String(n));
     if(++i<seq.length)cT=setTimeout(tick,n%5===0&&seq[i]%5===0?750:900);else cT=setTimeout(()=>{lightTo(m)},50)};
   tick();
 }
@@ -283,7 +283,7 @@ function countMin(){
 function win(){
   beep(true);if(!S.tries){S.right++;S.total++;save()}
   $('total').textContent='★ '+S.total;
-  $('msg').textContent=['כל הכבוד!','מעולה!','אלוף!','נכון מאוד!','יופי!'][Math.floor(Math.random()*5)];
+  $('msg').textContent=['כל הכבוד','מעולה','מצוין','נכון מאוד','יופי'][Math.floor(Math.random()*5)];
   $('msg').classList.remove('pop');void $('msg').offsetWidth;$('msg').classList.add('pop');
   $('lcd').textContent=fmt(S.tgt.h,S.tgt.m);$('words').textContent=words(S.tgt.h,S.tgt.m);
   talk('השעה '+words(S.tgt.h,S.tgt.m));
@@ -294,7 +294,7 @@ function pick(btn){
   if(S.lock||btn.classList.contains('bad'))return;
   const o=S.opts[+btn.dataset.k];
   if(same(o,S.tgt)){btn.classList.add('good');win()}
-  else{btn.classList.add('bad');beep(false);S.tries++;$('msg').textContent='כמעט! קודם המחוג הקצר — איזו שעה?'}
+  else{btn.classList.add('bad');beep(false);S.tries++;$('msg').textContent='כמעט. קודם המחוג הקצר — איזו שעה?'}
 }
 
 function check(){
@@ -303,14 +303,14 @@ function check(){
   else{
     beep(false);S.tries++;
     $('check').classList.remove('shake');void $('check').offsetWidth;$('check').classList.add('shake');
-    $('msg').textContent=S.h!==S.tgt.h&&S.m===S.tgt.m?'הדקות נכונות! עכשיו המחוג הקצר':S.m!==S.tgt.m?'בדוק את המחוג הארוך — הדקות':'כמעט!';
+    $('msg').textContent=S.h!==S.tgt.h&&S.m===S.tgt.m?'הדקות נכונות, עכשיו המחוג הקצר':S.m!==S.tgt.m?'בודקים את המחוג הארוך — הדקות':'כמעט';
   }
 }
 
 function end(){
   const n=S.right,st=n>=9?3:n>=6?2:1,k=S.mode+S.lv;
   S.best[k]=Math.max(S.best[k]||0,n);save();
-  $('endT').textContent=n>=9?'וואו, אלוף השעון!':n>=6?'עבודה יפה!':'כל הכבוד על המאמץ!';
+  $('endT').textContent=n>=9?'שלושה כוכבים':n>=6?'עבודה יפה':'כל הכבוד על המאמץ';
   $('endS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
   $('endP').textContent=`ענית נכון בפעם הראשונה על ${n} מתוך ${ROUND} שאלות`;
   show('end');beep(true);
@@ -324,7 +324,7 @@ $('check').addEventListener('click',check);
 $('counter').addEventListener('click',countMin);
 $('speak').addEventListener('click',()=>{
   if(S.mode==='free')talk('השעה '+words(S.h,S.m));
-  else if(S.mode==='set')talk('כוון את השעון ל'+words(S.tgt.h,S.tgt.m));
+  else if(S.mode==='set')talk('מכוונים את השעון ל'+words(S.tgt.h,S.tgt.m));
   else talk('מה השעה בשעון?');
 });
 $('back').addEventListener('click',()=>{stopCount();menu()});$('home').addEventListener('click',menu);
@@ -338,6 +338,7 @@ window.claude?.hot?.snapshot?.(()=>({view:S.view,lv:S.lv,mode:S.mode,i:S.i,right
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
+<link rel="stylesheet" href="legacy.css">
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

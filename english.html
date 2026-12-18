@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e63946">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -20,34 +20,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-:root{--main:#e63946}
 .en{font-family:Andika,'Comic Sans MS',system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
-.sec{margin:18px 0 10px;font-size:20px;font-weight:900}
-.mbtn .ico{position:absolute;inset-inline-end:14px;bottom:10px;font-size:34px}
-.mbtn .en{font-weight:700;font-size:26px}
+.sec{margin:24px 0 12px;font-size:17px;font-weight:500;color:var(--ink2)}
+.mbtn .en{font-weight:500;font-size:22px}
 .wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.wc{background:var(--soft);border-radius:22px;padding:12px 6px 10px;display:grid;justify-items:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.1)}
+.wc{background:var(--card);border-radius:16px;padding:12px 8px;display:grid;justify-items:center;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 0 0 1px var(--line)}
 .wc .p{font-size:56px;line-height:1.1}
-.wc .en{font-size:28px;font-weight:700;color:var(--main)}
-.wc small{font-size:16px;font-weight:700;opacity:.75}
-.wc.on{background:var(--sun)}
+.wc .en{font-size:26px;font-weight:500;color:var(--ink)}
+.wc small{font-size:15px;font-weight:400;color:var(--ink2)}
+.wc:hover{background:var(--raised)}.wc.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .sw{display:inline-block;width:60px;height:60px;border-radius:50%;border:3px solid rgba(0,0,0,.15)}
 .opt .sw{width:min(18vw,90px);height:min(18vw,90px)}
-.num{font-family:Andika,system-ui,sans-serif;font-weight:700}
-.spk{width:clamp(110px,26vw,150px);aspect-ratio:1;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.num{font-family:Andika,system-ui,sans-serif;font-weight:500}
+.spk{width:clamp(112px,26vw,148px);aspect-ratio:1;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(194,65,12,.18)}
 .spk svg{width:55%;height:55%}
-.big.en{font-weight:700;color:var(--main)}
-.opt.en{font-weight:700}
+.big.en{font-weight:500;color:var(--accent)}
+.opt.en{font-weight:500}
 .lt{font-size:34px}
-.det{display:flex;align-items:center;gap:18px;justify-content:center;background:var(--soft);border-radius:24px;padding:14px;margin-bottom:14px;flex-wrap:wrap}
-.det .L{font-size:clamp(80px,20vw,120px);font-weight:700;color:var(--main);line-height:1}
+.det{display:flex;align-items:center;gap:20px;justify-content:center;background:var(--raised);border-radius:16px;padding:16px;margin-bottom:16px;flex-wrap:wrap}
+.det .L{font-size:clamp(80px,20vw,120px);font-weight:500;color:var(--accent);line-height:1.1}
 .det .p{font-size:70px}
-.det .w{font-size:34px;font-weight:700}
+.det .w{font-size:34px;font-weight:500}
 .det small{display:block;font-family:Rubik,system-ui;font-size:18px;opacity:.7;direction:rtl}
 </style>
 </head>
 <body>
-<header><a href="index.html" class="homeL">כל המשחקים</a><h1 class="en" style="font-weight:700">English Fun</h1><div class="stars" id="total">★ 0</div></header>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1 class="en" style="font-weight:500">English Fun</h1><div class="stars" id="total">★ 0</div></header>
 <main>
 <section data-v="menu" class="card">
   <h2>לומדים אנגלית</h2>
@@ -59,7 +57,7 @@
   <div class="tip">טיפ להורה: בכל נושא מתחילים ב"לומדים" — לוחצים על כרטיס ושומעים את המילה באנגלית ואז בעברית. ב"משחק" שומעים מילה באנגלית ובוחרים תמונה, כך שלא צריך לדעת לקרוא. כדאי לחזור על המילה בקול אחרי הטאבלט.</div>
 </section>
 <section data-v="learn" class="card hide">
-  <div class="top" style="margin-bottom:12px"><button class="sm" id="lBack">חזרה</button><h2 id="lT" style="margin:0"></h2><button class="btn" id="lPlay" style="font-size:20px;padding:10px 18px">בוא נשחק</button></div>
+  <div class="top" style="margin-bottom:12px"><button class="sm" id="lBack">חזרה</button><h2 id="lT" style="margin:0"></h2><button class="btn" id="lPlay" style="font-size:20px;padding:10px 18px">למשחק</button></div>
   <div id="lDet"></div>
   <div class="wcards" id="lGrid"></div>
 </section>
@@ -70,8 +68,8 @@
 const T=(list)=>list.map(([w,p,h])=>({w,p,h}));
 const TOPICS=[
  {k:'animals',t:'Animals',h:'חיות',ico:'🐶',c:'#ff7a1a',words:T([['dog','🐶','כלב'],['cat','🐱','חתול'],['fish','🐟','דג'],['bird','🐦','ציפור'],['cow','🐮','פרה'],['horse','🐴','סוס'],['lion','🦁','אריה'],['monkey','🐵','קוף'],['elephant','🐘','פיל'],['rabbit','🐰','ארנב'],['frog','🐸','צפרדע'],['duck','🦆','ברווז']])},
- {k:'colors',t:'Colors',h:'צבעים',ico:'🎨',c:'#8b5cf6',color:true,words:T([['red','#e63946','אדום'],['blue','#2b7cff','כחול'],['yellow','#ffd21f','צהוב'],['green','#1fbf6a','ירוק'],['orange','#ff7a1a','כתום'],['purple','#8b5cf6','סגול'],['pink','#ff7eb3','ורוד'],['brown','#8b5a2b','חום'],['black','#222','שחור'],['white','#fff','לבן']])},
- {k:'numbers',t:'Numbers',h:'מספרים',ico:'🔢',c:'#2b7cff',num:true,words:T([['one','1','אחת'],['two','2','שתיים'],['three','3','שלוש'],['four','4','ארבע'],['five','5','חמש'],['six','6','שש'],['seven','7','שבע'],['eight','8','שמונה'],['nine','9','תשע'],['ten','10','עשר']])},
+ {k:'colors',t:'Colors',h:'צבעים',ico:'<span style="display:flex;gap:2px"><b style="display:block;width:12px;height:24px;border-radius:3px;background:#e63946"></b><b style="display:block;width:12px;height:24px;border-radius:3px;background:#2b7cff"></b><b style="display:block;width:12px;height:24px;border-radius:3px;background:#ffd21f"></b></span>',c:'#8b5cf6',color:true,words:T([['red','#e63946','אדום'],['blue','#2b7cff','כחול'],['yellow','#ffd21f','צהוב'],['green','#1fbf6a','ירוק'],['orange','#ff7a1a','כתום'],['purple','#8b5cf6','סגול'],['pink','#ff7eb3','ורוד'],['brown','#8b5a2b','חום'],['black','#222','שחור'],['white','#fff','לבן']])},
+ {k:'numbers',t:'Numbers',h:'מספרים',ico:'<span class="num" style="font-size:22px">123</span>',c:'#2b7cff',num:true,words:T([['one','1','אחת'],['two','2','שתיים'],['three','3','שלוש'],['four','4','ארבע'],['five','5','חמש'],['six','6','שש'],['seven','7','שבע'],['eight','8','שמונה'],['nine','9','תשע'],['ten','10','עשר']])},
  {k:'food',t:'Food',h:'אוכל',ico:'🍎',c:'#1fbf6a',words:T([['apple','🍎','תפוח'],['banana','🍌','בננה'],['bread','🍞','לחם'],['milk','🥛','חלב'],['egg','🥚','ביצה'],['cheese','🧀','גבינה'],['pizza','🍕','פיצה'],['cake','🎂','עוגה'],['water','💧','מים'],['ice cream','🍦','גלידה'],['carrot','🥕','גזר'],['grapes','🍇','ענבים']])},
  {k:'body',t:'My Body',h:'הגוף שלי',ico:'👂',c:'#ff5d8f',words:T([['eye','👁️','עין'],['ear','👂','אוזן'],['nose','👃','אף'],['mouth','👄','פה'],['hand','✋','יד'],['foot','🦶','כף רגל'],['teeth','🦷','שיניים'],['face','🙂','פנים']])},
  {k:'family',t:'Family',h:'משפחה',ico:'👪',c:'#00a3bf',words:T([['mom','👩','אמא'],['dad','👨','אבא'],['baby','👶','תינוק'],['boy','👦','ילד'],['girl','👧','ילדה'],['grandma','👵','סבתא'],['grandpa','👴','סבא'],['family','👪','משפחה']])},
@@ -82,14 +80,14 @@ const ABC=[['A','apple','🍎','תפוח'],['B','ball','⚽','כדור'],['C','c
 const NAME={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
 const EN='en-US';
 const sayEn=w=>[[w,EN]];
-const ABCM=[{k:'abcL',t:'ABC',h:'לומדים אותיות',ico:'🔤',c:'#e63946'},{k:'abcHear',t:'Listen',h:'איזו אות שמעת?',ico:'👂',c:'#ff7a1a'},{k:'abcCase',t:'Aa',h:'גדולה וקטנה',ico:'🔠',c:'#8b5cf6'}];
+const ABCM=[{k:'abcL',t:'ABC',h:'לומדים אותיות',ico:'<span class="en" style="font-size:24px">Aa</span>',c:'#e63946'},{k:'abcHear',t:'Listen',h:'איזו אות שמעת?',ico:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',c:'#ff7a1a'},{k:'abcCase',t:'Aa',h:'גדולה וקטנה',ico:'<span class="en" style="font-size:24px">A a</span>',c:'#8b5cf6'}];
 
 const pic=(o,tp)=>tp.color?`<span class="sw" style="background:${o.p}"></span>`:tp.num?`<span class="num">${o.p}</span>`:o.p;
 
 function menu(){
-  $('topics').innerHTML=TOPICS.map((t,k)=>`<button class="mbtn" data-k="${k}" style="background:${t.c}"><span class="en">${t.t}</span><small>${t.h}</small><i>${bestStars('en_'+t.k)}</i><span class="ico">${t.ico}</span></button>`).join('')+
-   `<button class="mbtn" data-k="all" style="background:#14213d"><span class="en">Word Champion</span><small>אלוף המילים — כל הנושאים</small><i>${bestStars('en_all')}</i><span class="ico">🏆</span></button>`;
-  $('abc').innerHTML=ABCM.map(m=>`<button class="mbtn" data-m="${m.k}" style="background:${m.c}"><span class="en">${m.t}</span><small>${m.h}</small><i>${m.k==='abcL'?'':bestStars('en_'+m.k)}</i><span class="ico">${m.ico}</span></button>`).join('');
+  $('topics').innerHTML=TOPICS.map((t,k)=>`<button class="mbtn" data-k="${k}" style="--tone:${t.c}"><span class="en">${t.t}</span><small>${t.h}</small><i>${bestStars('en_'+t.k)}</i><span class="ico">${t.ico}</span></button>`).join('')+
+   `<button class="mbtn" data-k="all" style="--tone:#1f1b16"><span class="en">Word Champion</span><small>אלוף המילים — כל הנושאים</small><i>${bestStars('en_all')}</i><span class="ico" style="color:var(--star)">★</span></button>`;
+  $('abc').innerHTML=ABCM.map(m=>`<button class="mbtn" data-m="${m.k}" style="--tone:${m.c}"><span class="en">${m.t}</span><small>${m.h}</small><i>${m.k==='abcL'?'':bestStars('en_'+m.k)}</i><span class="ico">${m.ico}</span></button>`).join('');
   $('mode').classList.add('hide');
   show('menu');
 }
@@ -106,7 +104,7 @@ function learn(k){
 function learnABC(){
   cur=null;
   $('lT').innerHTML='<span class="en">ABC</span>';
-  $('lGrid').innerHTML=ABC.map((o,i)=>`<button class="wc" data-a="${i}"><span class="en lt" style="font-size:40px;font-weight:700;color:var(--main)">${o.l}${o.l.toLowerCase()}</span><small>${o.p}</small></button>`).join('');
+  $('lGrid').innerHTML=ABC.map((o,i)=>`<button class="wc" data-a="${i}"><span class="en lt" style="font-size:40px;font-weight:500;color:var(--accent)">${o.l}${o.l.toLowerCase()}</span><small>${o.p}</small></button>`).join('');
   $('lPlay').classList.add('hide');$('lGrid').dir='ltr';
   abcDetail(0,false);show('learn');
 }
@@ -133,10 +131,10 @@ function wordQ(pool,tpOf,i){
   let it;do{it=rnd(pool)}while(pool.length>1&&last===it);last=it;
   const tp=tpOf(it),same=pool.filter(o=>tpOf(o)===tp&&o!==it);
   const opts=shuffle([it,...shuffle(same).slice(0,3)]);
-  return{title:'שמע ובחר את התמונה',prompt:SPK,cols:4,
-    say:i===0?[['שמע את המילה באנגלית ובחר את התמונה','he-IL'],[it.w,EN]]:sayEn(it.w),repeat:sayEn(it.w),lang:EN,
+  return{title:'שומעים ובוחרים תמונה',prompt:SPK,cols:4,
+    say:i===0?[['שומעים את המילה באנגלית ובוחרים תמונה','he-IL'],[it.w,EN]]:sayEn(it.w),repeat:sayEn(it.w),lang:EN,
     opts:opts.map(o=>({html:tp.num?`<span class="num">${o.p}</span>`:tp.color?pic(o,tp):o.p,ok:o===it})),
-    after:`${it.w} = ${it.h}`,afterSay:[[it.w,EN],[it.h,'he-IL']],hint:'כמעט! הקשב שוב',wait:2000};
+    after:`${it.w} = ${it.h}`,afterSay:[[it.w,EN],[it.h,'he-IL']],hint:'כמעט, מקשיבים שוב',wait:2000};
 }
 function playTopic(tp){last=null;quiz({key:'en_'+tp.k,gen:i=>wordQ(tp.words,()=>tp,i)})}
 function playAll(){
@@ -149,13 +147,13 @@ const GEN={
   let x;do{x=rnd(ABC)}while(x===last);last=x;
   const o=shuffle([x,...shuffle(ABC.filter(y=>y!==x)).slice(0,3)]);
   return{title:'איזו אות שמעת?',prompt:SPK,cols:4,say:i===0?[['איזו אות שמעת?','he-IL'],[NAME[x.l],EN]]:[[NAME[x.l],EN]],repeat:[[NAME[x.l],EN]],lang:EN,
-   opts:o.map(y=>({html:`${y.l}${y.l.toLowerCase()}`,ok:y===x,cls:'en'})),after:`${x.l} — ${x.w} ${x.p}`,afterSay:[[`${NAME[x.l]} is for ${x.w}`,EN]],hint:'כמעט! הקשב שוב'};
+   opts:o.map(y=>({html:`${y.l}${y.l.toLowerCase()}`,ok:y===x,cls:'en'})),after:`${x.l} — ${x.w} ${x.p}`,afterSay:[[`${NAME[x.l]} is for ${x.w}`,EN]],hint:'כמעט, מקשיבים שוב'};
  },
  abcCase(i){
   let x;do{x=rnd(ABC)}while(x===last);last=x;
   const o=shuffle([x,...shuffle(ABC.filter(y=>y!==x)).slice(0,3)]);
-  return{title:'מצא את האות הקטנה',prompt:`<div class="big en">${x.l}</div>`,cols:4,say:i===0?'מצא את האות הקטנה שמתאימה לגדולה':'',lang:'he-IL',
-   opts:o.map(y=>({html:y.l.toLowerCase(),ok:y===x,cls:'en'})),after:`${x.l} ${x.l.toLowerCase()}`,afterSay:[[NAME[x.l],EN]],hint:'כמעט! נסה שוב'};
+  return{title:'מוצאים את האות הקטנה',prompt:`<div class="big en">${x.l}</div>`,cols:4,say:i===0?'מוצאים את האות הקטנה שמתאימה לגדולה':'',lang:'he-IL',
+   opts:o.map(y=>({html:y.l.toLowerCase(),ok:y===x,cls:'en'})),after:`${x.l} ${x.l.toLowerCase()}`,afterSay:[[NAME[x.l],EN]],hint:'כמעט, עוד ניסיון'};
  }};
 
 $('topics').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;if(b.dataset.k==='all')playAll();else learn(+b.dataset.k)});

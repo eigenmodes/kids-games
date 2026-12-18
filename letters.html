@@ -12,24 +12,24 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#8b5cf6">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
-<script>const EN=location.hash==='#en';document.documentElement.style.setProperty('--main',EN?'#e63946':'#8b5cf6')</script>
+<script>const EN=location.hash==='#en'</script>
 <style>
-.detail{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:24px;padding:14px 18px;margin-bottom:14px}
-.detail .L{font-size:clamp(90px,22vw,140px);font-weight:900;line-height:1;color:var(--main)}
+.detail{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--raised);border-radius:16px;padding:16px 20px;margin-bottom:16px}
+.detail .L{font-size:clamp(88px,22vw,140px);font-weight:500;line-height:1.1;color:var(--accent)}
 .words{display:flex;flex-wrap:wrap;gap:10px}
-.word{background:#fff;border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:26px;font-weight:900}
+.word{background:var(--card);border-radius:12px;padding:8px 16px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
 .word span{font-size:46px}
 .word small{display:block;font-size:15px;font-weight:500;opacity:.7}
 .ltr{direction:ltr;unicode-bidi:isolate}
-.wordbig{font-size:clamp(34px,8vw,52px);font-weight:900}
-.wordbig b{color:var(--pink)}
+.wordbig{font-size:clamp(34px,8vw,52px);font-weight:500}
+.wordbig b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@
 </section>
 
 <section data-v="explore" class="card hide">
-  <div class="top" style="margin-bottom:12px"><button class="sm" id="xBack">חזרה</button><span style="font-weight:900">לוחצים על אות</span></div>
+  <div class="top" style="margin-bottom:12px"><button class="sm" id="xBack">חזרה</button><span style="font-weight:500">לוחצים על אות</span></div>
   <div class="detail" id="detail"></div>
   <div class="tiles" id="tiles"></div>
 </section>
@@ -111,7 +111,7 @@ const MODES=[
  {m:'first',t:'במה מתחילה המילה?',s:'רואים תמונה ובוחרים אות',c:'#1fbf6a'},
  {m:'word',t:'איזו מילה זו?',s:'קוראים ומתאימים לתמונה',c:'#ff5d8f'}];
 function menu(){
-  $('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="background:${o.c}">${o.t}<small>${o.s}</small><i>${o.m==='explore'?'':bestStars(K+o.m)}</i></button>`).join('');
+  $('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="--tone:${o.c}">${o.t}<small>${o.s}</small><i>${o.m==='explore'?'':bestStars(K+o.m)}</i></button>`).join('');
   show('menu');
 }
 
@@ -124,7 +124,7 @@ function detail(k,speak=true){
   const x=ALL[k];
   document.querySelectorAll('.tile').forEach((t,i)=>t.classList.toggle('on',i===k));
   const ws=[[x.w,x.e,x.h],...(x.w2?[[x.w2,x.e2,x.h2]]:[])];
-  $('detail').innerHTML=`<div class="L">${showL(x)}</div><div><div style="font-size:24px;font-weight:900;margin-bottom:8px">${EN?'':esc(x.n)}</div><div class="words">${ws.map(([w,e,h])=>`<div class="word"><span>${e}</span><div class="${EN?'ltr':''}">${esc(w)}${h?`<small>${esc(h)}</small>`:''}</div></div>`).join('')}</div></div>`;
+  $('detail').innerHTML=`<div class="L">${showL(x)}</div><div><div style="font-size:24px;font-weight:500;margin-bottom:8px">${EN?'':esc(x.n)}</div><div class="words">${ws.map(([w,e,h])=>`<div class="word"><span>${e}</span><div class="${EN?'ltr':''}">${esc(w)}${h?`<small>${esc(h)}</small>`:''}</div></div>`).join('')}</div></div>`;
   if(speak)talk(EN?[[x.l,'en-US'],[`${x.l} is for ${x.w}`,'en-US']]:[[x.n,'he-IL'],[x.fin?`כמו ב${x.w}`:`כמו ${x.w}`,'he-IL']]);
 }
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b){detail(+b.dataset.k);$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})}});
@@ -148,14 +148,14 @@ const GEN={
     say:EN?[['במה מתחילה המילה','he-IL'],[it.w,'en-US']]:`במה מתחילה המילה ${it.w}?`,
     opts:o.map(y=>({html:showL(y),ok:y===it.x})),
     after:it.w,afterSay:EN?[[`${it.w} starts with ${it.x.l}`,'en-US']]:`${it.w} מתחילה ב${it.x.n.replace(/[\u0591-\u05C7]/g,'')}`,
-    hint:'הקשב לצליל הראשון: '+it.w};
+    hint:'מקשיבים לצליל הראשון: '+it.w};
  },
  word(){
   const pool=words();let it;do{it=rnd(pool)}while(last&&it.w===last.w);last=it;
   const oth=shuffle(pool.filter(o=>o.x!==it.x&&o.w!==it.w)).slice(0,2);
   return {title:'איזו מילה מתאימה לתמונה?',prompt:`<div class="em">${it.e}</div>`,say:'איזו מילה מתאימה לתמונה?',
     opts:shuffle([it,...oth]).map(o=>({html:`<span class="${EN?'ltr':''}">${esc(o.w)}</span>`,ok:o===it,cls:'txt'})),
-    after:EN&&it.h?`${it.w} = ${it.h}`:it.w,afterSay:sayWord(it.w),hint:'נסה לקרוא אות אחרי אות'};
+    after:EN&&it.h?`${it.w} = ${it.h}`:it.w,afterSay:sayWord(it.w),hint:'קוראים אות אחרי אות'};
  }};
 
 mountQuiz(menu);
