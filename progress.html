@@ -42,7 +42,10 @@ section.card+section.card,.grid2+section.card{margin-top:16px}
 .day{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;text-align:center}
 .day span{align-self:end;border-radius:8px 8px 4px 4px;background:#f2a54a;min-height:4px}
 .day span.z{background:var(--raised)}
-.day small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.day small.t{color:var(--ink);font-weight:600}
+@media(max-width:480px){.days{gap:3px}.day:nth-child(even):not(:last-child) small{visibility:hidden}}
+.days-note{margin:8px 0 0;color:var(--ink2);font-size:14px}
 .practice{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .practice li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:16px;background:var(--raised);font-weight:500}
 .practice li span{color:var(--ink2);font-weight:400;font-variant-numeric:tabular-nums}
@@ -74,6 +77,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pct=(r,t)=>t?Math.round(100*r/t):0;
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const fmtDate=new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'numeric'});
+const fmtMonth=new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'long'});
 let sel=null;
 
 function render(){
@@ -115,7 +119,8 @@ function playerView(D,p){
     <section class="card"><h2>כדאי לתרגל</h2>${weak.length?`<ul class="practice">${weak.map(w=>`<li>${esc(w.k)}<span>${w.p}%</span></li>`).join('')}</ul>`:`<p class="empty">${solo.length?'הכול מעל 80% — אפשר לעלות רמה':'יופיע אחרי כמה סבבים'}</p>`}</section>
   </div>
   <section class="card"><h2>פעילות<small>14 הימים האחרונים</small></h2>
-    <div class="days" role="img" aria-label="סבבים בכל יום ב-14 הימים האחרונים">${days.map(d=>`<div class="day"><span class="${d.n?'':'z'}" style="height:${Math.round(100*d.n/maxN)}%" title="${d.n} סבבים"></span><small>${fmtDate.format(d.d)}</small></div>`).join('')}</div>
+    <div class="days" role="img" aria-label="סבבים בכל יום ב-14 הימים האחרונים">${days.map((d,i)=>`<div class="day"><span class="${d.n?'':'z'}" style="height:${Math.round(100*d.n/maxN)}%" title="${d.n} סבבים"></span><small class="${i===13?'t':''}">${i===13?'היום':d.d.getDate()}</small></div>`).join('')}</div>
+    <p class="days-note">${active?`${fmtMonth.format(days[0].d)} – ${fmtMonth.format(days[13].d)} · ${days.reduce((a,d)=>a+d.n,0)} סבבים`:'אין פעילות ב-14 הימים האחרונים'}</p>
   </section>
   <section class="card"><h2>טעויות חוזרות<small>מה נענה לא נכון בניסיון הראשון</small></h2>
     ${wrong.length?`<div class="chips">${wrong.map(([w,n])=>`<span class="chip">${esc(w)}<b>×${n}</b></span>`).join('')}</div>`:'<p class="empty">אין טעויות חוזרות</p>'}
