@@ -101,6 +101,7 @@ function qPick(btn) {
   } else {
     btn.classList.add('bad'); beep(false); Q.tries++;
     m.textContent = c.hint || 'כמעט! נסה שוב';
+    if (c.repeat) setTimeout(() => talk(c.repeat, c.lang), 450);
   }
 }
 function qEnd() {
