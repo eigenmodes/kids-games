@@ -144,6 +144,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 </section>
 </main>
 
+<script src="players.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -181,7 +182,7 @@ function setHands(h,m){
   $('mh').setAttribute('transform',`rotate(${m*6})`);
 }
 
-function show(v){S.view=v;['menu','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('total').textContent='★ '+S.total}
+function show(v){S.view=v;['menu','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));P.paint()}
 
 function menu(){
   $('levels').innerHTML=LV.map((l,k)=>`<button data-l="${k}" class="${k===S.lv?'on':''}"><b>${l.e}</b>${l.t}</button>`).join('');
@@ -194,10 +195,12 @@ function menu(){
 function rndTime(){const st=LV[S.lv].s;return {h:1+Math.floor(Math.random()*12),m:st*Math.floor(Math.random()*(60/st))}}
 const same=(a,b)=>a.h===b.h&&a.m===b.m;
 
-function start(mode){S.mode=mode;S.i=0;S.right=0;S.tgt=null;if(mode==='free'){S.h=3;S.m=0;draw()}else next()}
+function start(mode){S.mode=mode;S.i=0;S.right=0;S.tgt=null;S.wrong=[];S.match=mode!=='free'&&P.isMatch();if(S.match)P.startMatch();S.rounds=S.match?5*P.ids().length:ROUND;if(mode==='free'){P.hideBar();S.h=3;S.m=0;draw()}else next()}
 
 function next(){
-  if(S.i>=ROUND)return end();
+  if(S.i>=(S.rounds||ROUND))return end();
+  S.pid=S.match?P.turnPid(S.i):P.soloPid();P.activePid=S.pid;
+  if(S.match){P.bar(S.pid);talk('התור של '+P.get(S.pid).name)}
   let t;do{t=rndTime()}while(S.tgt&&same(t,S.tgt));
   S.tgt=t;S.tries=0;
   if(S.mode==='read'){
@@ -215,7 +218,7 @@ function next(){
 function draw(){
   const md=S.mode,t=S.tgt;
   $('progW').classList.toggle('hide',md==='free');
-  $('bar').style.width=(S.i/ROUND*100)+'%';
+  $('bar').style.width=(S.i/(S.rounds||ROUND)*100)+'%';
   $('mins').style.display=S.lv>=2||md==='free'?'':'none';
   ['ch','cm'].forEach(i=>$(i).classList.toggle('hide',md==='read'));
   $('cm').classList.toggle('four',stp()===1);
@@ -283,8 +286,7 @@ function countMin(){
 }
 
 function win(){
-  beep(true);if(!S.tries){S.right++;S.total++;save()}
-  $('total').textContent='★ '+S.total;
+  beep(true);if(!S.tries){S.right++;P.addStar(1);if(S.match)P.point(S.pid)}
   $('msg').textContent=['כל הכבוד','מעולה','מצוין','נכון מאוד','יופי'][Math.floor(Math.random()*5)];
   $('msg').classList.remove('pop');void $('msg').offsetWidth;$('msg').classList.add('pop');
   $('lcd').textContent=fmt(S.tgt.h,S.tgt.m);$('words').textContent=words(S.tgt.h,S.tgt.m);
@@ -296,21 +298,24 @@ function pick(btn){
   if(S.lock||btn.classList.contains('bad'))return;
   const o=S.opts[+btn.dataset.k];
   if(same(o,S.tgt)){btn.classList.add('good');win()}
-  else{btn.classList.add('bad');beep(false);S.tries++;$('msg').textContent='כמעט. קודם המחוג הקצר — איזו שעה?'}
+  else{btn.classList.add('bad');beep(false);S.tries++;if(S.tries===1)S.wrong.push(fmt(S.tgt.h,S.tgt.m));$('msg').textContent='כמעט. קודם המחוג הקצר — איזו שעה?'}
 }
 
 function check(){
   if(S.lock)return;
   if(same({h:S.h,m:S.m},S.tgt)){$('check').classList.add('good');win()}
   else{
-    beep(false);S.tries++;
+    beep(false);S.tries++;if(S.tries===1)S.wrong.push(fmt(S.tgt.h,S.tgt.m));
     $('check').classList.remove('shake');void $('check').offsetWidth;$('check').classList.add('shake');
     $('msg').textContent=S.h!==S.tgt.h&&S.m===S.tgt.m?'הדקות נכונות, עכשיו המחוג הקצר':S.m!==S.tgt.m?'בודקים את המחוג הארוך — הדקות':'כמעט';
   }
 }
 
 function end(){
+  const mode=(S.mode==='read'?'מה השעה?':'כיוון השעון')+' · '+LV[S.lv].t;
+  if(S.match){$('bar').style.width='100%';P.finishMatch({game:'משחק השעון',mode,key:S.mode+S.lv,perPlayer:5,onAgain:()=>start(S.mode),onMenu:menu});return}
   const n=S.right,st=n>=9?3:n>=6?2:1,k=S.mode+S.lv;
+  P.record({game:'משחק השעון',mode,key:k,right:n,total:ROUND,stars:st,wrong:S.wrong});
   S.best[k]=Math.max(S.best[k]||0,n);save();
   $('endT').textContent=n>=9?'שלושה כוכבים':n>=6?'עבודה יפה':'כל הכבוד על המאמץ';
   $('endS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
@@ -329,12 +334,13 @@ $('speak').addEventListener('click',()=>{
   else if(S.mode==='set')talk('מכוונים את השעון ל'+words(S.tgt.h,S.tgt.m));
   else talk('מה השעה בשעון?');
 });
-$('back').addEventListener('click',()=>{stopCount();menu()});$('home').addEventListener('click',menu);
+$('back').addEventListener('click',()=>{stopCount();P.hideBar();menu()});$('home').addEventListener('click',menu);
 $('again').addEventListener('click',()=>start(S.mode));
 
 function boot(d){
   load();
   if(d&&d.view==='game'&&d.mode){Object.assign(S,d,{total:S.total,best:S.best,lock:0});draw()}else menu();
+  P.ready();
 }
 window.claude?.hot?.snapshot?.(()=>({view:S.view,lv:S.lv,mode:S.mode,i:S.i,right:S.right,tries:S.tries,h:S.h,m:S.m,tgt:S.tgt,opts:S.opts}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

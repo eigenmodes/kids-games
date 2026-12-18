@@ -134,6 +134,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px 28px}
 </section>
 </main>
 
+<script src="players.js"></script>
 <script>
 {
 const COLS=['#ff5d8f','#2b7cff','#1fbf6a','#ff8a00','#8b5cf6','#00b8d9','#e63946','#f4a300','#14b8a6','#ec4899'];
@@ -157,7 +158,8 @@ function talk(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtteran
 const balls=(n,col)=>('<i class="ball" style="--col:'+col+'"></i>').repeat(n);
 const tballs=(n,col,off)=>Array.from({length:n},(_,k)=>{const id=off+k,p=S.tapped.indexOf(id);return `<i class="ball${p>=0?' on':''}" data-i="${id}" style="--col:${col}">${p>=0?p+1:''}</i>`}).join('');
 
-function show(v){S.view=v;['menu','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('total').textContent='★ '+S.total}
+function show(v){S.view=v;['menu','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));P.paint()}
+const MODE_NAME={add:'חיבור',sub:'חיסור',mul:'כפל',div:'חילוק'};
 
 function menu(){
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
@@ -166,10 +168,12 @@ function menu(){
   show('menu');
 }
 
-function start(n){S.table=n;S.i=0;S.right=0;S.cur=null;next()}
+function start(n){S.table=n;S.i=0;S.right=0;S.cur=null;S.wrong=[];S.match=P.isMatch();if(S.match)P.startMatch();S.rounds=S.match?5*P.ids().length:ROUND;next()}
 
 function next(){
-  if(S.i>=ROUND)return end();
+  if(S.i>=(S.rounds||ROUND))return end();
+  S.pid=S.match?P.turnPid(S.i):P.soloPid();P.activePid=S.pid;
+  if(S.match){P.bar(S.pid);talk('התור של '+P.get(S.pid).name)}
   const n=S.table||1+Math.floor(Math.random()*10);
   let m=1+Math.floor(Math.random()*10);
   if(S.cur&&S.cur.m===m&&S.cur.n===n)m=m%10+1;
@@ -188,7 +192,7 @@ function next(){
 
 function draw(){
   const {md,n,m,a,b,r,t,opts}=S.cur;
-  $('bar').style.width=(S.i/ROUND*100)+'%';
+  $('bar').style.width=(S.i/(S.rounds||ROUND)*100)+'%';
   $('pile').innerHTML='';$('pile').className='pile';$('baskets').className='baskets';
   $('deal').classList.add('hide');
   if(md==='add'){
@@ -268,8 +272,7 @@ function answer(btn){
   if(btn.classList.contains('bad')||$('ans').dataset.lock)return;
   if(o===c.ans){
     btn.classList.add('good');beep(true);
-    if(!S.tries){S.right++;S.total++;save()}
-    $('total').textContent='★ '+S.total;
+    if(!S.tries){S.right++;P.addStar(1);if(S.match)P.point(S.pid)}
     $('msg').textContent=['כל הכבוד','מעולה','מצוין','נכון מאוד','יופי'][Math.floor(Math.random()*5)];
     $('msg').classList.remove('pop');void $('msg').offsetWidth;$('msg').classList.add('pop');
     talk(SAY[c.md](c));
@@ -277,6 +280,7 @@ function answer(btn){
     setTimeout(()=>{delete $('ans').dataset.lock;S.i++;next()},1700);
   }else{
     btn.classList.add('bad');beep(false);S.tries++;
+    if(S.tries===1)(S.wrong=S.wrong||[]).push($('q').textContent.replace('?',c.ans));
     $('msg').textContent=HINT[c.md];
     const t=c.md==='mul'?document.querySelectorAll('.bk:not(.on)'):c.md==='add'?document.querySelectorAll('.ball:not(.on)'):[$('deal')];
     t.forEach(e=>e.animate?.([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500}));
@@ -284,7 +288,10 @@ function answer(btn){
 }
 
 function end(){
+  const mode=MODE_NAME[S.mode]+' · '+(S.table||'ערבוב');
+  if(S.match){$('bar').style.width='100%';P.finishMatch({game:'משחק חשבון',mode,key:key(S.table),perPlayer:5,onAgain:()=>start(S.table),onMenu:menu});return}
   const n=S.right,st=n>=9?3:n>=6?2:1;
+  P.record({game:'משחק חשבון',mode,key:key(S.table),right:n,total:ROUND,stars:st,wrong:S.wrong});
   if(S.table){const k=key(S.table);S.best[k]=Math.max(S.best[k]||0,n)}save();
   $('endT').textContent=n>=9?'שלושה כוכבים':n>=6?'עבודה יפה':'כל הכבוד על המאמץ';
   $('endS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
@@ -302,13 +309,14 @@ $('baskets').addEventListener('click',e=>{
 $('deal').addEventListener('click',deal);
 $('ans').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(b)});
 $('speak').addEventListener('click',()=>talk($('say').textContent));
-$('back').addEventListener('click',menu);
+$('back').addEventListener('click',()=>{P.hideBar();menu()});
 $('home').addEventListener('click',menu);
 $('again').addEventListener('click',()=>start(S.table));
 
 function boot(d){
   load();
   if(d&&d.view==='game'&&d.cur&&d.cur.md){Object.assign(S,d,{total:S.total,best:S.best});draw()}else menu();
+  P.ready();
 }
 window.claude?.hot?.snapshot?.(()=>({view:S.view,mode:S.mode,table:S.table,i:S.i,right:S.right,cur:S.cur,tapped:S.tapped,dealt:S.dealt,tries:S.tries}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

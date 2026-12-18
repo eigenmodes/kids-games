@@ -64,6 +64,7 @@
   <div class="wcards" id="lGrid"></div>
 </section>
 </main>
+<script src="players.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -136,13 +137,13 @@ function wordQ(pool,tpOf,i){
   return{title:'שומעים ובוחרים תמונה',prompt:SPK,cols:4,
     say:i===0?[['שומעים את המילה באנגלית ובוחרים תמונה','he-IL'],[it.w,EN]]:sayEn(it.w),repeat:sayEn(it.w),lang:EN,
     opts:opts.map(o=>({label:o.w,html:tp.num?`<span class="num">${o.p}</span>`:tp.color?pic(o,tp):o.p,ok:o===it})),
-    after:`${it.w} = ${it.h}`,afterSay:[[it.w,EN],[it.h,'he-IL']],hint:'כמעט, מקשיבים שוב',wait:2000};
+    item:it.w,after:`${it.w} = ${it.h}`,afterSay:[[it.w,EN],[it.h,'he-IL']],hint:'כמעט, מקשיבים שוב',wait:2000};
 }
-function playTopic(tp){last=null;quiz({key:'en_'+tp.k,gen:i=>wordQ(tp.words,()=>tp,i)})}
+function playTopic(tp){last=null;quiz({key:'en_'+tp.k,game:'English Fun',label:tp.h,gen:i=>wordQ(tp.words,()=>tp,i)})}
 function playAll(){
   last=null;
   const pool=TOPICS.flatMap(t=>t.words.map(w=>Object.assign(w,{_t:t})));
-  quiz({key:'en_all',n:15,gen:i=>wordQ(pool,o=>o._t,i)});
+  quiz({key:'en_all',n:15,game:'English Fun',label:'אלוף המילים',gen:i=>wordQ(pool,o=>o._t,i)});
 }
 const GEN={
  abcHear(i){
@@ -159,7 +160,7 @@ const GEN={
  }};
 
 $('topics').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;if(b.dataset.k==='all')playAll();else learn(+b.dataset.k)});
-$('abc').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;if(m==='abcL')learnABC();else{last=null;quiz({key:'en_'+m,gen:GEN[m]})}});
+$('abc').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;if(m==='abcL')learnABC();else{last=null;quiz({key:'en_'+m,gen:GEN[m],game:'English Fun',label:ABCM.find(o=>o.k===m).h})}});
 mountQuiz(menu);
 menu();
 }

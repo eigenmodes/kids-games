@@ -49,16 +49,16 @@
   <h2>מוצאים זוגות</h2>
   <div class="lbl">מה על הקלפים?</div><div class="seg" id="th"></div>
   <div class="lbl">כמה קלפים?</div><div class="seg" id="sz"></div>
-  <div class="lbl">כמה שחקנים?</div><div class="seg" id="pp"></div>
-  <button class="btn go" id="go">להתחלה</button>
-  <div class="tip">טיפ להורה: בנושאים "אות ותמונה" ו"מספר ונקודות" הזוג הוא לא שני קלפים זהים — צריך להתאים אות לתמונה שמתחילה בה, או מספר לכמות. במצב שני שחקנים, מי שמוצא זוג ממשיך לשחק.</div>
+    <button class="btn go" id="go">להתחלה</button>
+  <div class="tip">טיפ להורה: בנושאים "אות ותמונה" ו"מספר ונקודות" הזוג הוא לא שני קלפים זהים — צריך להתאים אות לתמונה שמתחילה בה, או מספר לכמות. בתחרות (בוחרים במסך "מי משחק?"), מי שמוצא זוג ממשיך לשחק, ומי שפספס מעביר את התור.</div>
 </section>
 <section data-v="game" class="card hide">
-  <div class="bar"><button class="sm" id="gBack">חזרה</button><div class="pl" id="pl"></div><span style="font-weight:500" id="mv"></span></div>
+  <div class="bar"><button class="sm" id="gBack">חזרה</button><span style="font-weight:500" id="mv"></span></div>
   <div class="board" id="board"></div>
   <p class="info" id="info" aria-live="polite"></p>
 </section>
 </main>
+<script src="players.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -81,22 +81,25 @@ function seg(id,list,val,f){$(id).innerHTML=list.map(o=>`<button data-v="${o.v}"
 function menu(){
   seg('th',THEMES.map(o=>({v:o.k,t:o.t})),cfg.th,v=>cfg.th=v);
   seg('sz',SIZES.map(o=>({v:o.n,t:o.t})),cfg.n,v=>cfg.n=+v);
-  seg('pp',[{v:1,t:'שחקן אחד'},{v:2,t:'שני שחקנים'}],cfg.p,v=>cfg.p=+v);
   KS.set('memCfg',cfg);show('menu');
 }
 
 function start(){
   const cards=shuffle(cardsFor(cfg.th,cfg.n));
-  G={cards,open:[],done:0,moves:0,turn:0,score:[0,0],lock:false};
+  G={cards,open:[],done:0,moves:0,turn:0,lock:false,match:P.isMatch(),ids:P.isMatch()?P.ids():[P.soloPid()]};
+  if(G.match)P.startMatch();
+  P.activePid=G.ids[0];
   const N=cards.length,wide=innerWidth>innerHeight&&innerWidth>700;
   $('board').style.setProperty('--c',wide?{12:6,16:8,20:10}[N]:{12:4,16:4,20:5}[N]);
-  $('board').innerHTML=cards.map((x,k)=>`<button class="mc" data-k="${k}" aria-label="קלף"><div class="in"><div class="f"></div><div class="b">${x.face}</div></div></button>`).join('');
+  $('board').innerHTML=cards.map((x,k)=>`<button class="mc" data-k="${k}" aria-label="קלף ${k+1}"><div class="in"><div class="f"></div><div class="b">${x.face}</div></div></button>`).join('');
   paint();show('game');
+  if(G.match)talk('התור של '+P.get(G.ids[0]).name);
 }
+const cur=()=>G.ids[G.turn%G.ids.length];
 function paint(){
   $('mv').textContent=`ניסיונות: ${G.moves}`;
-  $('pl').innerHTML=cfg.p===2?[0,1].map(i=>`<span class="${G.turn===i?'turn':''}">שחקן ${i+1}: ${G.score[i]}</span>`).join(''):'';
-  $('info').textContent=cfg.p===2?`תור שחקן ${G.turn+1}`:`נמצאו ${G.done} זוגות מתוך ${G.cards.length/2}`;
+  if(G.match){P.bar(cur());$('info').textContent=`נמצאו ${G.done} זוגות מתוך ${G.cards.length/2}`}
+  else $('info').textContent=`נמצאו ${G.done} זוגות מתוך ${G.cards.length/2}`;
 }
 function flip(btn){
   if(G.lock)return;
@@ -107,28 +110,29 @@ function flip(btn){
   G.moves++;const [a,b]=G.open,A=G.cards[a],B=G.cards[b];
   const els=G.open.map(i=>$('board').children[i]);G.open=[];
   if(A.id===B.id){
-    G.done++;G.score[G.turn]++;
+    G.done++;if(G.match)P.point(cur());
     setTimeout(()=>{els.forEach(e=>{e.classList.remove('open');e.classList.add('done')});beep(true);if(A.pair)talk(A.pair);paint();if(G.done===G.cards.length/2)finish()},450);
   }else{
     G.lock=true;
-    setTimeout(()=>{els.forEach(e=>e.classList.remove('open'));G.lock=false;if(cfg.p===2)G.turn=1-G.turn;paint()},1100);
+    setTimeout(()=>{els.forEach(e=>e.classList.remove('open'));G.lock=false;
+      if(G.match){G.turn++;paint();talk('התור של '+P.get(cur()).name)}else paint()},1100);
   }
   paint();
 }
 function finish(){
-  const pairs=G.cards.length/2,st=G.moves<=pairs*1.6?3:G.moves<=pairs*2.4?2:1;
+  const pairs=G.cards.length/2,st=G.moves<=pairs*1.6?3:G.moves<=pairs*2.4?2:1,mode=THEMES.find(t=>t.k===cfg.th).t;
   setTimeout(()=>{
+    if(G.match){P.finishMatch({game:'משחק זיכרון',mode,key:'mem'+cfg.th+cfg.n,perPlayer:pairs,onAgain:start,onMenu:menu});return}
     addStar(st);saveBest('mem'+cfg.th+cfg.n,st);
-    const line=cfg.p===2?(G.score[0]===G.score[1]?`תיקו ${G.score[0]} זוגות לכל אחד`:`שחקן ${G.score[0]>G.score[1]?1:2} ניצח ${Math.max(...G.score)} מול ${Math.min(...G.score)}`):`מצאת את כל הזוגות ב-${G.moves} ניסיונות`;
-    endScreen(st,line);
-    if(cfg.p===2)$('endT').textContent='כל הכבוד לשניכם';
+    P.record({game:'משחק זיכרון',mode,key:'mem'+cfg.th+cfg.n,right:pairs,total:G.moves,stars:st});
+    endScreen(st,`מצאת את כל הזוגות ב-${G.moves} ניסיונות`);
   },900);
 }
 mountQuiz(menu);
 Q.replay=start;
 $('board').addEventListener('click',e=>{const b=e.target.closest('.mc');if(b)flip(b)});
 $('go').addEventListener('click',start);
-$('gBack').addEventListener('click',menu);
+$('gBack').addEventListener('click',()=>{P.hideBar();menu()});
 menu();
 }
 </script>

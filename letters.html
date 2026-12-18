@@ -50,6 +50,7 @@
 </section>
 </main>
 
+<script src="players.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -141,7 +142,7 @@ const GEN={
   const x=pickNew(L),o=shuffle([x,...shuffle(L.filter(y=>y!==x)).slice(0,3)]);
   return {title:'איפה האות?',prompt:`<div class="big">?</div>`,say:[['איפה האות','he-IL'],...sayLetter(x)],cols:4,
     opts:o.map(y=>({html:showL(y),ok:y===x})),
-    hint:`זו האות של ${x.e} ${x.w}`,afterSay:EN?[[`${x.l} is for ${x.w}`,'en-US']]:[[`${x.n}, כמו ${x.w}`,'he-IL']]};
+    item:x.l,hint:`זו האות של ${x.e} ${x.w}`,afterSay:EN?[[`${x.l} is for ${x.w}`,'en-US']]:[[`${x.n}, כמו ${x.w}`,'he-IL']]};
  },
  first(){
   const pool=words().filter(o=>!o.x.noFirst);let it;do{it=rnd(pool)}while(last&&it.w===last.w);last=it;
@@ -161,7 +162,7 @@ const GEN={
  }};
 
 mountQuiz(menu);
-$('modes').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;if(m==='explore')explore();else{last=null;quiz({key:K+m,gen:GEN[m]})}});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;if(m==='explore')explore();else{last=null;quiz({key:K+m,gen:GEN[m],game:'אותיות בעברית',label:MODES.find(o=>o.m===m).t})}});
 addEventListener('hashchange',()=>location.reload());
 menu();
 }

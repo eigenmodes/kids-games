@@ -53,6 +53,7 @@
   <p class="msg" id="sMsg" aria-live="polite">בוחרים משבצת ריקה ואז חיה</p>
 </section>
 </main>
+<script src="players.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -121,7 +122,7 @@ function place(v){
   if(S.sol[i]===v){
     S.b[i]=v;S.fix[i]=true;beep(true);
     S.sel=S.b.indexOf(-1);drawS();
-    if(S.sel<0){const st=S.err===0?3:S.err<=2?2:1;addStar(st);saveBest('sud'+S.lv,st);
+    if(S.sel<0){const st=S.err===0?3:S.err<=2?2:1;addStar(st);saveBest('sud'+S.lv,st);P.record({game:'משחקי היגיון',mode:'סודוקו '+LV[S.lv].t,key:'sud'+S.lv,right:Math.max(0,16-S.err),total:16,stars:st});
       setTimeout(()=>endScreen(st,S.err?`פתרת את הסודוקו עם ${S.err} טעויות`:'פתרת בלי אף טעות'),700)}
     else $('sMsg').textContent=rnd(PRAISE);
   }else{
@@ -138,10 +139,10 @@ $('slv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S
 $('sBack').addEventListener('click',menu);
 
 const MODES=[{m:'next',t:'מה ממשיך?',s:'מוצאים את החוקיות בסדרה',c:'#2b7cff'},{m:'odd',t:'מה לא שייך?',s:'מוצאים את היוצא דופן',c:'#ff5d8f'},{m:'sud',t:'סודוקו חיות',s:'כל חיה פעם אחת בשורה',c:'#ff7a1a'}];
-function menu(){$('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="--tone:${o.c}">${o.t}<small>${o.s}</small><i>${o.m==='sud'?bestStars('sud'+S.lv):bestStars('lg'+o.m)}</i></button>`).join('');show('menu')}
+function menu(){$('modes').innerHTML=MODES.map(o=>`<button class="mbtn" data-m="${o.m}" style="--tone:${o.c}">${o.t}<small>${o.m==='sud'&&P.isMatch()?'לשחקן אחד — לא בתחרות':o.s}</small><i>${o.m==='sud'?bestStars('sud'+S.lv):bestStars('lg'+o.m)}</i></button>`).join('');show('menu')}
 mountQuiz(menu);
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b)return;const m=b.dataset.m;
-  if(m==='sud'){Q.replay=newPuzzle;newPuzzle()}else quiz({key:'lg'+m,gen:m==='next'?genNext:genOdd})});
+  if(m==='sud'){if(P.isMatch()){talk('סודוקו הוא משחק לשחקן אחד');return}Q.replay=newPuzzle;P.activePid=P.soloPid();newPuzzle()}else quiz({key:'lg'+m,gen:m==='next'?genNext:genOdd,game:'משחקי היגיון',label:m==='next'?'מה ממשיך?':'מה לא שייך?'})});
 menu();
 }
 </script>

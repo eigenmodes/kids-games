@@ -49,6 +49,7 @@
   <div id="lBody"></div>
 </section>
 </main>
+<script src="players.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -107,7 +108,7 @@ function learn(k){cur=CATS[k];$('lT').textContent=cur.t;$('lBody').innerHTML=cur
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b)learn(+b.dataset.k)});
 $('lBody').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){talk(b.dataset.say);b.animate?.([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:350})}});
 $('lBack').addEventListener('click',menu);
-$('lPlay').addEventListener('click',()=>quiz({key:'c'+cur.k,gen:cur.gen}));
+$('lPlay').addEventListener('click',()=>quiz({key:'c'+cur.k,gen:cur.gen,game:'מושגים',label:cur.t}));
 mountQuiz(menu);
 menu();
 }

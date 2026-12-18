@@ -8,10 +8,10 @@ const KS = {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// one star bank shared by the new games
-let STARS = KS.get('kidsStars', 0);
-function paintStars() { const e = $('total'); if (e) e.textContent = '★ ' + STARS; }
-function addStar(n = 1) { STARS += n; KS.set('kidsStars', STARS); paintStars(); }
+// stars belong to the player whose turn it is (players.js)
+function paintStars() { if (window.P) P.paint(); }
+function addStar(n = 1) { if (window.P) P.addStar(n); }
+const toParts = (t, lang) => !t ? [] : Array.isArray(t) ? t : [[t, lang || 'he-IL']];
 
 let AC;
 function beep(ok) {
@@ -48,9 +48,10 @@ function show(v) {
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('hide', s.dataset.v !== v));
   paintStars(); scrollTo(0, 0);
 }
-const best = k => KS.get('best', {})[k] || 0;
+const bestKey = k => (window.P && P.soloPid() ? P.soloPid() + ':' : '') + k;
+const best = k => KS.get('best', {})[bestKey(k)] || 0;
 const bestStars = k => '★'.repeat(best(k));
-function saveBest(k, st) { if (!k) return; const b = KS.get('best', {}); b[k] = Math.max(b[k] || 0, st); KS.set('best', b); }
+function saveBest(k, st) { if (!k) return; const b = KS.get('best', {}); k = bestKey(k); b[k] = Math.max(b[k] || 0, st); KS.set('best', b); }
 
 // ---------- quiz engine ----------
 // cfg = { key, n, gen(i) -> { title, prompt(html), say, lang, opts:[{html, ok, cls}], cols, after, afterSay, hint } }
@@ -71,15 +72,31 @@ function mountQuiz(onMenu) {
   $('qOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) qPick(b); });
   $('qSpeak').addEventListener('click', () => Q.cur && talk(Q.cur.repeat || Q.cur.say, Q.cur.lang));
   $('qPrompt').addEventListener('click', e => { if (Q.cur && e.target.closest('[data-replay]')) talk(Q.cur.repeat || Q.cur.say, Q.cur.lang); });
-  $('qBack').addEventListener('click', () => { clearTimeout(Q.t); onMenu(); });
+  Q.onMenu = onMenu;
+  $('qBack').addEventListener('click', () => { clearTimeout(Q.t); if (window.P) P.hideBar(); onMenu(); });
   $('home').addEventListener('click', onMenu);
   $('again').addEventListener('click', () => (Q.replay || quiz)(Q.cfg));
 }
-function quiz(cfg) { Q.cfg = cfg; Q.i = 0; Q.right = 0; Q.n = cfg.n || 10; Q.replay = null; qNext(); }
+function quiz(cfg) {
+  Q.cfg = cfg; Q.i = 0; Q.right = 0; Q.wrong = []; Q.replay = null;
+  Q.match = !!(window.P && P.isMatch());
+  if (Q.match) { P.startMatch(); Q.per = cfg.perPlayer || 5; Q.n = Q.per * P.ids().length; }
+  else Q.n = cfg.n || 10;
+  qNext();
+}
 function qNext() {
   if (Q.i >= Q.n) return qEnd();
   Q.tries = 0; Q.lock = 0;
   const c = Q.cur = Q.cfg.gen(Q.i);
+  if (window.P) {
+    Q.pid = Q.match ? P.turnPid(Q.i) : P.soloPid();
+    P.activePid = Q.pid;
+    if (Q.match) {
+      P.bar(Q.pid);
+      const who = P.get(Q.pid);
+      c.say = [['התור של ' + who.name, 'he-IL'], ...toParts(c.say, c.lang)];
+    }
+  }
   $('qTitle').textContent = c.title || '';
   $('qPrompt').innerHTML = c.prompt || '';
   $('qOpts').style.setProperty('--n', c.cols || Math.min(c.opts.length, 4));
@@ -94,20 +111,28 @@ function qPick(btn) {
   const c = Q.cur, o = c.opts[+btn.dataset.k], m = $('qMsg');
   if (o.ok) {
     btn.classList.add('good'); beep(true);
-    if (!Q.tries) { Q.right++; addStar(); }
+    if (!Q.tries) { Q.right++; addStar(); if (Q.match) P.point(Q.pid); }
     m.textContent = c.after || rnd(PRAISE);
     m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
     if (c.afterSay) talk(c.afterSay, c.afterLang || c.lang);
     Q.lock = 1; Q.t = setTimeout(() => { Q.i++; qNext(); }, c.wait || 1700);
   } else {
     btn.classList.add('bad'); beep(false); Q.tries++;
+    if (Q.tries === 1) Q.wrong.push(String(c.item || c.after || c.title || '').slice(0, 40));
     m.textContent = c.hint || 'כמעט, עוד ניסיון';
     if (c.repeat) setTimeout(() => talk(c.repeat, c.lang), 450);
   }
 }
 function qEnd() {
+  const game = Q.cfg.game || document.title, mode = Q.cfg.label || '';
+  if (Q.match) {
+    $('qBar').style.width = '100%';
+    P.finishMatch({ game, mode, key: Q.cfg.key, perPlayer: Q.per, onAgain: () => quiz(Q.cfg), onMenu: Q.onMenu });
+    return;
+  }
   const n = Q.right, st = n >= Q.n * .9 ? 3 : n >= Q.n * .6 ? 2 : 1;
   saveBest(Q.cfg.key, st);
+  if (window.P) P.record({ game, mode, key: Q.cfg.key, right: n, total: Q.n, stars: st, wrong: Q.wrong });
   endScreen(st, `ענית נכון בפעם הראשונה על ${n} מתוך ${Q.n} שאלות`);
 }
 function endScreen(st, line) {
@@ -117,8 +142,8 @@ function endScreen(st, line) {
   show('end'); beep(true);
 }
 
-// header stars on load
-document.addEventListener('DOMContentLoaded', paintStars);
+// ask who is playing before the first game on this page
+document.addEventListener('DOMContentLoaded', () => { if (window.P) P.ready(); });
 // pick voices early (Chrome loads them async)
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

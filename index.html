@@ -27,7 +27,7 @@
 .hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;max-width:1040px;margin:0 auto;padding:40px 24px 24px}
 .hero h1{margin:0;font-size:clamp(32px,6vw,44px);font-weight:500;line-height:1.2}
 .hero p{margin:8px 0 0;color:var(--ink2);font-size:17px;max-width:44ch}
-.bank{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
+.bank{display:block;padding:12px 20px;border-radius:20px;background:var(--card);text-decoration:none;color:var(--ink);font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
 .bank span{color:var(--star)}
 .bank small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;max-width:1040px;margin:0 auto;padding:0 24px 48px}
@@ -47,7 +47,7 @@
     <h1>משחקי לימוד</h1>
     <p>חשבון, שעון, אותיות בעברית ובאנגלית, מושגים, זיכרון והיגיון — לגילאי 5 עד 7</p>
   </div>
-  <div class="bank"><span>★</span> <b id="bank">0</b><small>כוכבים שנאספו</small></div>
+  <a class="bank" href="progress.html"><span>★</span> <b id="bank">0</b><small id="bankL">התקדמות וכוכבים</small></a>
 </div>
 
 <main class="games" style="max-width:1040px">
@@ -103,9 +103,15 @@
     </svg></div>
     <div><b>משחקי היגיון</b><span>סדרות, יוצא דופן וסודוקו חיות</span></div>
   </a>
+  <a class="g" href="progress.html" style="--tone:#3a322a">
+    <div class="pic"><svg viewBox="0 0 72 72" aria-hidden="true">
+      <rect x="10" y="40" width="12" height="22" rx="4" fill="#f2a54a"/><rect x="30" y="26" width="12" height="36" rx="4" fill="#4aa96c"/><rect x="50" y="14" width="12" height="48" rx="4" fill="#2b6cff"/>
+    </svg></div>
+    <div><b>התקדמות</b><span>מה כל ילד למד, מה כדאי לתרגל ומי ניצח</span></div>
+  </a>
 </main>
 <script>
-try{document.getElementById('bank').textContent=JSON.parse(localStorage.getItem('kidsStars'))||0}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('kidsData'))||{players:[]};document.getElementById('bank').textContent=d.players.reduce((a,p)=>a+(p.stars|0),0);if(d.players.length)document.getElementById('bankL').textContent=d.players.map(p=>p.name+' '+(p.stars|0)).join(' · ')}catch(e){}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});{const had=!!navigator.serviceWorker.controller;let done=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=1;location.reload()}})}}
 </script>
 <link rel="stylesheet" href="clay.css">
