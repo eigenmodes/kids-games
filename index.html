@@ -108,5 +108,6 @@
 try{document.getElementById('bank').textContent=JSON.parse(localStorage.getItem('kidsStars'))||0}catch(e){}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});{const had=!!navigator.serviceWorker.controller;let done=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=1;location.reload()}})}}
 </script>
+<link rel="stylesheet" href="clay.css">
 </body>
 </html>

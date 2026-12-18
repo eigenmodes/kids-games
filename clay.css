@@ -1,0 +1,86 @@
+/* Clay theme: soft 3D, toy-like surfaces for the learning games.
+   Loaded last on every page, on top of common.css / legacy.css.
+   Thick soft borders, outer + inner shadows, big radii, pastel fills, soft press. */
+:root,:root[data-theme]{
+  --bg:#f3ece2;
+  --card:#fffaf3;
+  --raised:#f6eee3;
+  --clay-dark:rgba(150,122,92,.28);
+  --clay-light:rgba(255,255,255,.95);
+  --clay-out:10px 10px 22px var(--clay-dark),-8px -8px 18px var(--clay-light);
+  --clay-in:inset 3px 3px 6px rgba(255,255,255,.9),inset -4px -4px 8px rgba(150,122,92,.16);
+  --clay:var(--clay-out),var(--clay-in);
+  --clay-sm:5px 5px 12px var(--clay-dark),-4px -4px 10px var(--clay-light),var(--clay-in);
+  --clay-press:2px 2px 6px var(--clay-dark),-2px -2px 6px var(--clay-light),inset 3px 3px 8px rgba(150,122,92,.22);
+  --tint:#ffe9d6
+}
+body{background:var(--bg)}
+
+/* soft press everywhere */
+button,.g,.homeL{transition:box-shadow .2s ease-out,transform .2s ease-out,background-color .2s ease-out}
+button:active,.g:active{transform:translateY(2px) scale(.98)}
+
+/* big clay containers */
+.card{border-radius:32px;background:var(--card);box-shadow:var(--clay);border:3px solid rgba(255,255,255,.7)}
+
+/* header controls */
+.homeL,.sm,.back,.sound,.helper{border-radius:16px;background:var(--card);box-shadow:var(--clay-sm);border:2px solid rgba(255,255,255,.7)}
+.homeL:active,.sm:active,.back:active,.sound:active,.helper:active{box-shadow:var(--clay-press)}
+
+/* menu cards: pastel clay tinted by each game's own color */
+.mbtn,.mode,.mode[style],.g{
+  border-radius:24px!important;
+  background:color-mix(in srgb,var(--tone,#ffb37a) 16%,#fffaf3)!important;
+  box-shadow:var(--clay)!important;border:3px solid rgba(255,255,255,.75)!important
+}
+.mbtn:active,.mode:active,.g:active{box-shadow:var(--clay-press)!important}
+.mbtn::before{display:none}
+.mbtn .ico,.pic{border-radius:18px;background:#fffaf3;box-shadow:var(--clay-sm)}
+.mode[data-m=read]{--tone:#2b6cff}.mode[data-m=set]{--tone:#ff7a1a}.mode[data-m=free]{--tone:#ff5d8f}
+.g[href^="math"]{--tone:#2b7cff}.g[href^="clock"]{--tone:#ff7a1a}.g[href^="letters"]{--tone:#8b5cf6}
+.g[href^="english"]{--tone:#e63946}.g[href^="concepts"]{--tone:#1fbf6a}.g[href^="memory"]{--tone:#f4a300}.g[href^="logic"]{--tone:#00a3bf}
+
+/* answer buttons, tiles, number pads */
+.opt,.ans button,.tile,.wc,.num,.num[style],.pal button,.pair,.word{
+  border-radius:22px!important;background:var(--card)!important;box-shadow:var(--clay-sm)!important;border:3px solid rgba(255,255,255,.75)
+}
+.opt:active,.ans button:active,.tile:active,.wc:active,.num:active,.pal button:active,.pair:active{box-shadow:var(--clay-press)!important}
+.num,.num[style]{background:color-mix(in srgb,var(--tone,#fff) 0%,#fffaf3)!important}
+.mix,.num.mix{background:#3a322a!important;color:#fffaf3}
+.tile.on,.wc.on{background:var(--tint)!important;box-shadow:var(--clay-press)!important}
+
+/* the good / bad answer */
+.opt.good,.ans .good,.check.good{background:#15803d!important;color:#fff!important;box-shadow:6px 6px 14px rgba(21,128,61,.35),inset 3px 3px 6px rgba(255,255,255,.3),inset -4px -4px 8px rgba(0,0,0,.18)!important;animation:boing .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes boing{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.opt.bad,.ans .bad{box-shadow:var(--clay-press)!important}
+
+/* primary actions: saturated clay */
+.btn,.play,.deal,.check,#lPlay,.spk{
+  border-radius:20px;background:#c2410c;color:#fff;border:3px solid rgba(255,255,255,.35);
+  box-shadow:8px 8px 18px rgba(194,65,12,.3),-6px -6px 14px var(--clay-light),inset 3px 3px 6px rgba(255,255,255,.35),inset -4px -4px 8px rgba(0,0,0,.18)
+}
+.spk{border-radius:50%}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:var(--clay-sm);border:3px solid rgba(255,255,255,.75)}
+.btn:active,.play:active,.deal:active,.check:active,.spk:active{box-shadow:inset 4px 4px 10px rgba(0,0,0,.25)}
+
+/* segmented choices */
+.seg button,.modes button,.levels button{border-radius:16px;background:var(--card);box-shadow:var(--clay-sm);border:2px solid rgba(255,255,255,.75)}
+.seg .on,.modes .on,.levels .on{background:#3a322a;color:#fffaf3;box-shadow:var(--clay-press)}
+
+/* progress: a clay groove with a filled bar */
+.prog{height:14px;border-radius:999px;background:var(--raised);box-shadow:inset 2px 2px 5px rgba(150,122,92,.3),inset -2px -2px 5px rgba(255,255,255,.9)}
+.prog i{border-radius:999px;background:#f2a54a;box-shadow:inset 0 2px 3px rgba(255,255,255,.5)}
+
+/* game-specific pieces */
+.bk{border-radius:24px;background:var(--raised);box-shadow:var(--clay-sm)}
+.bk.on{background:var(--tint);box-shadow:var(--clay-press)}
+.detail,.det{border-radius:24px;background:var(--raised);box-shadow:var(--clay-in)}
+.mc .f,.mc .b{border-radius:18px}
+.mc .f{box-shadow:6px 6px 12px rgba(58,50,42,.3),inset 3px 3px 6px rgba(255,255,255,.15),inset -4px -4px 8px rgba(0,0,0,.25)}
+.mc .b{box-shadow:var(--clay-sm)}
+.sgrid{border-radius:24px;box-shadow:var(--clay)}
+.lcd{border-radius:22px;box-shadow:8px 8px 18px rgba(0,0,0,.25),inset 3px 3px 8px rgba(255,255,255,.08)}
+.ctrl button{border-radius:18px;box-shadow:5px 5px 12px var(--clay-dark),inset 3px 3px 6px rgba(255,255,255,.3),inset -3px -3px 6px rgba(0,0,0,.2)}
+#clock{filter:drop-shadow(8px 10px 14px rgba(150,122,92,.3))}
+
+@media (prefers-reduced-motion:reduce){.opt.good,.ans .good{animation:none}}
