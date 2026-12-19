@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#3fa7e0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="משחקי לימוד">
@@ -20,7 +20,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Varela+Round&family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <!-- Design principles adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 -->
 <style>
@@ -145,6 +145,6 @@
 try{const d=JSON.parse(localStorage.getItem('kidsData'))||{players:[]};document.getElementById('bank').textContent=d.players.reduce((a,p)=>a+(p.stars|0),0);if(d.players.length)document.getElementById('bankL').textContent=d.players.map(p=>p.name+' '+(p.stars|0)).join(' · ')}catch(e){}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});{const had=!!navigator.serviceWorker.controller;let done=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=1;location.reload()}})}}
 </script>
-<link rel="stylesheet" href="clay.css">
+<link rel="stylesheet" href="paper.css">
 </body>
 </html>

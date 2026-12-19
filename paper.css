@@ -1,0 +1,131 @@
+/* "Paper cutout" theme — a picture book made of cut coloured paper.
+   Sky and grass behind everything, hand-cut paper cards with hard paper shadows,
+   a rubber-stamp feel for right answers. Loaded last on every page. */
+:root,:root[data-theme]{
+  color-scheme:light;
+  --sky:#3fa7e0;--sky-d:#1d5f96;
+  --paper:#ffffff;--lemon:#ffd84d;--tomato:#e8512f;--grass:#4fae3b;--grass-l:#6cc24a;--lilac:#8b5cf6;
+  --ink:#13315c;--ink2:#3e5a80;--muted:#5b7396;
+  --bg:var(--sky);--card:var(--paper);--raised:#fff6d4;--line:rgba(19,49,92,.12);
+  --accent:var(--tomato);--accent-soft:#ffe2d9;--star:#f5b400;--ok:#2f8f3c;--bad:#c0392b;
+  --cut:7px 12px 6px 14px / 12px 6px 14px 8px;      /* hand-cut corners */
+  --cut2:12px 6px 14px 7px / 6px 14px 8px 12px;
+  --sh:4px 5px 0 rgba(19,49,92,.22);                 /* paper shadow */
+  --sh-s:3px 4px 0 rgba(19,49,92,.2);
+  --clay-sm:var(--sh-s);--clay:var(--sh);--clay-press:inset 0 0 0 3px rgba(19,49,92,.15);--clay-in:none;--tint:#fff1b8;
+  --soft:var(--raised);--sun:var(--star);--pink:var(--accent);--main:var(--accent)
+}
+html{background:var(--sky)}
+body{position:relative;isolation:isolate;min-height:100vh;padding-bottom:84px;color:var(--ink);font-family:'Varela Round',Rubik,system-ui,sans-serif;
+  background:var(--sky) radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.6px) 0 0/6px 6px}
+/* clouds at the top, grass at the bottom of the page */
+body::before{content:'';position:absolute;z-index:-1;top:6px;inset-inline:0;height:120px;pointer-events:none;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 40'%3E%3Cpath d='M10 34c-8 0-10-12-2-14 0-10 14-14 20-6 4-10 22-10 24 2 10-4 20 4 16 12 8 2 8 6 0 6z' fill='%23fff' opacity='.9'/%3E%3C/svg%3E") no-repeat 1% 85%/100px auto,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 40'%3E%3Cpath d='M10 34c-8 0-10-12-2-14 0-10 14-14 20-6 4-10 22-10 24 2 10-4 20 4 16 12 8 2 8 6 0 6z' fill='%23fff' opacity='.75'/%3E%3C/svg%3E") no-repeat 99% 92%/76px auto}
+body::after{content:'';position:absolute;z-index:-1;bottom:0;inset-inline:0;height:84px;pointer-events:none;background:var(--grass-l);
+  clip-path:polygon(0 34%,6% 12%,12% 36%,20% 8%,28% 32%,36% 6%,44% 30%,52% 10%,60% 34%,68% 4%,76% 30%,84% 10%,92% 32%,100% 14%,100% 100%,0 100%)}
+
+/* headings and header */
+h1,h2,.qtitle,.task,.mbtn,.g b,#end h2,.pk h2,.big,.em,.eqn,.q,.msg,.stat b,.bigS{font-family:'Secular One',Rubik,system-ui,sans-serif!important;font-weight:400!important}
+header h1,.hero h1{color:#fff;text-shadow:3px 3px 0 var(--sky-d);font-size:clamp(28px,6vw,40px)}
+.hero p{color:#fff!important;text-shadow:1px 1px 0 var(--sky-d)}
+.homeL,#whoBtn,.stars,.bank{background:var(--lemon)!important;color:var(--ink)!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s)!important;text-decoration:none}
+.homeL{transform:rotate(-1.5deg)}#whoBtn{transform:rotate(1deg)}
+.stars{padding:6px 14px!important;transform:rotate(-1deg);font-family:'Secular One',Rubik,system-ui!important}
+.stars::first-letter,.bank span{color:var(--tomato)!important}
+.bank small{color:var(--ink2)!important}
+
+/* the big paper sheets */
+.card{background:var(--paper)!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh)!important}
+.card h2{color:var(--ink)}
+.tip{color:var(--ink2)!important}
+
+/* every pressable piece of paper */
+button{transition:transform .15s ease-out,box-shadow .15s ease-out,background-color .15s ease-out}
+button:active{transform:translate(2px,3px)!important;box-shadow:1px 1px 0 rgba(19,49,92,.22)!important}
+button:focus-visible,a:focus-visible{outline:3px dashed var(--tomato);outline-offset:3px}
+.sm,.back,.sound,.helper,.seg button,.modes button,.levels button{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s),inset 0 0 0 2px var(--line)!important}
+.seg .on,.modes .on,.levels .on{background:var(--ink)!important;color:#fff!important;box-shadow:var(--sh-s)!important}
+
+/* menu entries: white paper with a coloured paper tab */
+.mbtn,.mode,.mode[style]{background:#fff!important;color:var(--ink)!important;border:0!important;border-inline-start:12px solid var(--tone,var(--lemon))!important;border-radius:var(--cut)!important;box-shadow:var(--sh)!important}
+.mbtn:nth-child(odd),.mode:nth-child(odd){transform:rotate(-.6deg)}.mbtn:nth-child(even),.mode:nth-child(even){transform:rotate(.6deg)}
+.mbtn small,.mode small{color:var(--ink2)!important}
+.mbtn i,.mode i{color:var(--star)!important;background:none!important}
+.mbtn .ico{background:var(--raised)!important;border-radius:var(--cut2)!important;box-shadow:none!important}
+.mbtn::before{display:none}
+
+/* answers and tiles: lemon and white paper squares */
+.opt,.ans button,.tile,.wc,.pal button,.pair,.word,.food,.pk-p{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s),inset 0 0 0 2px var(--line)!important}
+.opt:nth-child(odd),.ans button:nth-child(odd),.food:nth-child(3n+1),.pal button:nth-child(odd){background:var(--lemon)!important;box-shadow:var(--sh-s)!important}
+.opt:nth-child(odd),.ans button:nth-child(odd){transform:rotate(-1deg)}.opt:nth-child(even),.ans button:nth-child(even){transform:rotate(1deg)}
+.opt small,.tile small,.wc small{color:var(--ink2)!important}
+.tile.on,.wc.on,.pk-p.on{background:var(--tint)!important;box-shadow:var(--sh-s),inset 0 0 0 3px var(--tomato)!important}
+/* right answer: green paper with a stamp */
+.opt.good,.ans .good,.check.good{position:relative;background:var(--ok)!important;color:#fff!important;box-shadow:var(--sh-s)!important;animation:stamp .35s cubic-bezier(.34,1.56,.64,1)}
+.opt.good::after,.ans .good::after{content:'✓';position:absolute;top:-10px;inset-inline-end:-8px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ok);font:400 20px 'Secular One',sans-serif;box-shadow:0 0 0 3px var(--ok);transform:rotate(-12deg)}
+@keyframes stamp{0%{transform:scale(1.25) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+.opt.good small,.opt.good .nm{color:#fff!important}
+.opt.bad,.ans .bad{opacity:.4!important;box-shadow:none!important}
+
+/* number pads in the math game: coloured paper squares */
+.num,.num[style]{color:var(--ink)!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s)!important}
+.num:nth-child(5n+1){background:var(--lemon)!important}.num:nth-child(5n+2){background:#fff!important}
+.num:nth-child(5n+3){background:#ffb199!important}.num:nth-child(5n+4){background:#a7dcf5!important}.num:nth-child(5n+5){background:#bfe8a8!important}
+.num:nth-child(odd){transform:rotate(-1.5deg)}.num:nth-child(even){transform:rotate(1.2deg)}
+.num small{color:var(--tomato)!important}
+.mix,.num.mix{background:var(--ink)!important;color:#fff!important;transform:none}
+
+/* primary actions: tomato paper */
+.btn,.play,.deal,.check,#lPlay,.go,.pk-go{background:var(--tomato)!important;color:#fff!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh)!important;font-family:'Secular One',Rubik,system-ui!important;font-weight:400!important}
+.btn.alt{background:#fff!important;color:var(--ink)!important;box-shadow:var(--sh-s),inset 0 0 0 2px var(--line)!important}
+.spk{background:var(--tomato)!important;border-radius:50%!important;box-shadow:var(--sh)!important;border:0!important}
+
+/* progress: a strip of paper filling with lemon */
+.prog{height:14px!important;background:#e8f2fb!important;border-radius:4px!important;box-shadow:inset 0 0 0 2px var(--line)!important}
+.prog i{background:var(--lemon)!important;border-radius:3px!important;box-shadow:inset 0 0 0 2px rgba(19,49,92,.12)}
+
+/* bits inside the games */
+.bk,.detail,.det,.order,.ask{background:var(--raised)!important;border-radius:var(--cut2)!important;box-shadow:none!important}
+.bk.on{background:var(--tint)!important;box-shadow:inset 0 0 0 3px var(--tomato)!important}
+.q span,.cnt,.op,.eqn span,.big.en,.detail .L,.det .L{color:var(--tomato)!important}
+.mc .f{background:var(--sky) radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/10px 10px!important;box-shadow:var(--sh-s),inset 0 0 0 4px #fff!important;border-radius:var(--cut)!important}
+.mc .f::after{color:#fff!important;text-shadow:2px 2px 0 var(--sky-d)}
+.mc .b{border-radius:var(--cut)!important;box-shadow:var(--sh-s),inset 0 0 0 2px var(--line)!important}
+.mc.done .b{box-shadow:var(--sh-s),inset 0 0 0 4px var(--ok)!important;background:#effaf0!important}
+.sgrid{border:4px solid var(--ink)!important;border-radius:var(--cut)!important;box-shadow:var(--sh)!important}
+.cell.fix{background:#fff6d4!important}.cell.sel{background:#ffe2d9!important;box-shadow:inset 0 0 0 3px var(--tomato)!important}
+.lcd{border-radius:var(--cut)!important;box-shadow:var(--sh)!important}
+.ctrl button{border-radius:var(--cut)!important;box-shadow:var(--sh-s)!important}
+.arena{border-radius:var(--cut)!important;box-shadow:inset 0 0 0 3px #fff,var(--sh-s)!important}
+#pbar::before{color:#fff;text-shadow:2px 2px 0 var(--sky-d)}
+.pb{background:#fff!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s)!important;color:var(--ink)}
+.pb.on{background:var(--lemon)!important}
+.pk-ov{background:rgba(19,49,92,.45)!important}
+.rank li{border-radius:var(--cut)!important}
+.rank li.w{background:#fff1b8!important;box-shadow:inset 0 0 0 3px var(--star)!important}
+#end .bigS,.trophy{color:var(--star)!important;text-shadow:3px 3px 0 rgba(19,49,92,.18)!important}
+.stat{border-left:0}
+.track{background:#e8f2fb!important;box-shadow:inset 0 0 0 2px var(--line)!important;border-radius:4px!important}
+.track i{border-radius:3px!important}
+.cal .c{border-radius:var(--cut2)!important;box-shadow:inset 0 0 0 2px var(--line)!important;background:#f3f8fd}
+.cal .c.l1{background:#fff1b8!important}.cal .c.l2{background:var(--lemon)!important}.cal .c.l3{background:#ffb199!important}
+.cal .c.today{box-shadow:inset 0 0 0 3px var(--tomato)!important}
+.chip,.practice li{background:var(--raised)!important;border-radius:var(--cut2)!important}
+.who button{background:#fff!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s)!important;color:var(--ink)!important}
+.who .on{background:var(--ink)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.opt.good,.ans .good{animation:none}}
+
+/* launcher: each game is a sheet of coloured paper */
+.g,.g[style]{border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh)!important;background:#fff!important;color:var(--ink)!important}
+.g:nth-child(5n+1){background:var(--lemon)!important}
+.g:nth-child(5n+2){background:var(--tomato)!important;color:#fff!important}
+.g:nth-child(5n+3){background:#fff!important}
+.g:nth-child(5n+4){background:var(--grass)!important;color:#fff!important}
+.g:nth-child(5n+5){background:var(--lilac)!important;color:#fff!important}
+.g>div:not(.pic) span{color:var(--ink2)!important}
+.g:nth-child(5n+2)>div:not(.pic) span,.g:nth-child(5n+4)>div:not(.pic) span,.g:nth-child(5n+5)>div:not(.pic) span{color:rgba(255,255,255,.92)!important}
+.g:nth-child(odd){transform:rotate(-1deg)}.g:nth-child(even){transform:rotate(1deg)}
+.g:hover{filter:brightness(1.03)}
+.g .pic{background:#fff!important;border-radius:50%!important;box-shadow:inset 0 0 0 3px rgba(19,49,92,.08)}
+.pk-mode button{min-height:48px!important;padding:0 18px!important;font-size:18px!important}
