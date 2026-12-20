@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px dashed var(--tomato);outline-of
 
 /* answers and tiles: lemon and white paper squares */
 .opt,.ans button,.tile,.wc,.pal button,.pair,.word,.food,.pk-p{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:var(--cut)!important;box-shadow:var(--sh-s),inset 0 0 0 2px var(--line)!important}
-.opt:nth-child(odd),.ans button:nth-child(odd),.food:nth-child(3n+1),.pal button:nth-child(odd){background:var(--lemon)!important;box-shadow:var(--sh-s)!important}
+/* every choice is the same white paper — colour only appears after a pick (green = right) */
 .opt:nth-child(odd),.ans button:nth-child(odd){transform:rotate(-1deg)}.opt:nth-child(even),.ans button:nth-child(even){transform:rotate(1deg)}
 .opt small,.tile small,.wc small{color:var(--ink2)!important}
 .tile.on,.wc.on,.pk-p.on{background:var(--tint)!important;box-shadow:var(--sh-s),inset 0 0 0 3px var(--tomato)!important}

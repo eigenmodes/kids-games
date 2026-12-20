@@ -153,7 +153,7 @@ function save(){try{localStorage.setItem('kefel',JSON.stringify({total:S.total,b
 
 let ac;
 function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[523,659,784]:[300,220];notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+k*.11);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+k*.11+.25);o.connect(g).connect(ac.destination);o.start(ac.currentTime+k*.11);o.stop(ac.currentTime+k*.11+.3)})}catch(e){}}
-function talk(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function talk(t){if(window.VOICE)return VOICE.speak(Array.isArray(t)?t:[[t,'he-IL']]);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 
 const balls=(n,col)=>('<i class="ball" style="--col:'+col+'"></i>').repeat(n);
 const tballs=(n,col,off)=>Array.from({length:n},(_,k)=>{const id=off+k,p=S.tapped.indexOf(id);return `<i class="ball${p>=0?' on':''}" data-i="${id}" style="--col:${col}">${p>=0?p+1:''}</i>`}).join('');

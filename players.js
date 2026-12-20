@@ -1,6 +1,52 @@
 // Players, progress log and competitions for the learning games.
 // Everything is stored on the device (localStorage key "kidsData").
 // Pages call: P.ready(cb) to get a player chosen, P.addStar, P.record, P.startMatch/P.turnPid/P.finishMatch.
+// ---- speech: pick the best voice the device has, keep pitch in a natural range ----
+(function () {
+  let list = [];
+  const load = () => { try { list = speechSynthesis.getVoices() || []; } catch (e) {} };
+  load(); try { speechSynthesis.addEventListener('voiceschanged', load); } catch (e) {}
+  const score = v => {
+    const n = (v.name || '') + ' ' + (v.voiceURI || '');
+    let s = 0;
+    if (/premium/i.test(n)) s += 50;
+    if (/enhanced|neural|natural|wavenet/i.test(n)) s += 40;
+    if (/google/i.test(n)) s += 25;          // Chrome / Android online voices
+    if (/siri/i.test(n)) s += 30;
+    if (/compact|eloquence|espeak/i.test(n)) s -= 30;
+    if (v.default) s += 2;
+    return s;
+  };
+  const cache = {};
+  function best(lang) {
+    if (!list.length) load();
+    const two = lang.slice(0, 2).toLowerCase();
+    if (cache[lang] && list.includes(cache[lang])) return cache[lang];
+    const c = list.filter(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(two));
+    if (!c.length) return null;
+    const exact = c.filter(v => (v.lang || '').replace('_', '-').toLowerCase() === lang.toLowerCase());
+    const pool = exact.length ? exact : c;
+    return (cache[lang] = pool.slice().sort((a, b) => score(b) - score(a))[0]);
+  }
+  // parts: [[text, lang, pitch, rate], ...]
+  function speak(parts, def) {
+    try {
+      speechSynthesis.cancel();
+      def = def || {};
+      parts.forEach(([t, l, p, r]) => {
+        if (!t) return;
+        const lang = l || 'he-IL', u = new SpeechSynthesisUtterance(t);
+        u.lang = lang;
+        u.rate = r || def.rate || (lang.startsWith('he') ? .95 : .9);
+        u.pitch = Math.min(1.5, Math.max(.6, p || def.pitch || 1));   // extreme pitch distorts Hebrew voices badly
+        const v = best(lang); if (v) u.voice = v;
+        speechSynthesis.speak(u);
+      });
+    } catch (e) {}
+  }
+  window.VOICE = { best, speak, voices: () => list };
+})();
+
 (function () {
   const KEY = 'kidsData';
   const COLORS = ['#2b6cff', '#e63946', '#15803d', '#8b5cf6', '#c2410c', '#0e7490'];

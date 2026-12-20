@@ -28,9 +28,10 @@ function beep(ok) {
 
 // talk('text') or talk('text','en-US') or talk([['שלום','he-IL'],['hello','en-US', pitch, rate]])
 function talk(t, lang) {
+  const parts = Array.isArray(t) ? t : [[t, lang || 'he-IL']];
+  if (window.VOICE) return VOICE.speak(parts);
   try {
     speechSynthesis.cancel();
-    const parts = Array.isArray(t) ? t : [[t, lang || 'he-IL']];
     const voices = speechSynthesis.getVoices();
     parts.forEach(([txt, lg, pitch, rate]) => {
       if (!txt) return;

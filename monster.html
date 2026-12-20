@@ -43,6 +43,9 @@
 #mon.yuck{animation:wobble .5s}
 @keyframes wobble{20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 #mon.happy .body{animation:bounce .6s}
+#mon.party .body{animation:party 1s cubic-bezier(.34,1.56,.64,1)}
+@keyframes party{0%{transform:translateY(0) scale(var(--s,1))}20%{transform:translateY(6px) scale(calc(var(--s,1)*1.08),calc(var(--s,1)*.9))}45%{transform:translateY(-46px) rotate(-8deg) scale(var(--s,1))}65%{transform:translateY(0) rotate(6deg) scale(calc(var(--s,1)*1.06),calc(var(--s,1)*.94))}80%{transform:translateY(-14px) rotate(-3deg) scale(var(--s,1))}100%{transform:translateY(0) rotate(0) scale(var(--s,1))}}
+.conf{position:fixed;z-index:30;pointer-events:none;font-size:30px;line-height:1}
 @keyframes bounce{30%{transform:translateY(-14px) scale(var(--s,1))}60%{transform:translateY(0) scale(var(--s,1))}}
 #mon .state{display:none}
 #mon.s-open .open,#mon.s-yuck .yk,#mon.s-happy .hp{display:inline}
@@ -50,6 +53,12 @@
 @media(max-width:640px){.tray{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .food{min-height:88px;font-size:clamp(40px,10vw,56px);display:grid;place-items:center;align-content:center;gap:2px;border-radius:20px;line-height:1.1}
 .food small{font-size:15px;font-weight:500;color:var(--ink2)}
+.food{position:relative}
+.food.tap-ok{background:#c8f0cc!important;box-shadow:inset 0 0 0 4px #2f8f3c!important}
+.food.tap-bad{background:#ffd5cc!important;box-shadow:inset 0 0 0 4px #c0392b!important;animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.food.good{background:#e3f6e5!important;box-shadow:inset 0 0 0 3px #2f8f3c!important}
+.food .badge{position:absolute;top:-10px;inset-inline-start:-8px;min-width:44px;height:30px;padding:0 8px;border-radius:15px;background:#2f8f3c;color:#fff;font:400 16px/30px 'Secular One',Rubik,sans-serif;text-align:center;box-shadow:0 0 0 3px #fff}
 .flyer{position:fixed;z-index:30;font-size:52px;pointer-events:none;line-height:1}
 .spit{position:fixed;z-index:30;font-size:48px;pointer-events:none;line-height:1}
 .lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
@@ -116,9 +125,8 @@ let G=null,lv=0;
 
 // ---- voice and sounds ----
 function monsterSay(parts){
-  try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices();
-    parts.forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l||'he-IL';u.rate=.9;u.pitch=.4;
-      const v=vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}
+  // a lower, slower voice — but not so low that the Hebrew voice breaks up
+  VOICE.speak(parts.map(([t,l,p,r])=>[t,l||'he-IL',p||.7,r||.9]));
 }
 let AX;
 function sfx(kind){
@@ -126,10 +134,11 @@ function sfx(kind){
     AX=AX||new (window.AudioContext||window.webkitAudioContext)();const t=AX.currentTime;
     if(kind==='chomp'){[0,.12,.24].forEach(d=>{const b=AX.createBuffer(1,AX.sampleRate*.06,AX.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=AX.createBufferSource(),g=AX.createGain(),f=AX.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;g.gain.value=.5;s.connect(f).connect(g).connect(AX.destination);s.start(t+d)})}
     if(kind==='burp'){const o=AX.createOscillator(),g=AX.createGain(),l=AX.createOscillator(),lg=AX.createGain();o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(60,t+.7);l.frequency.value=28;lg.gain.value=25;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.75);const f=AX.createBiquadFilter();f.type='lowpass';f.frequency.value=600;o.connect(f).connect(g).connect(AX.destination);o.start(t);l.start(t);o.stop(t+.8);l.stop(t+.8)}
+    if(kind==='yay'){[523,659,784,1047].forEach((f,k)=>{const o=AX.createOscillator(),g=AX.createGain(),s=t+k*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.22,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+(k===3?.6:.25));o.connect(g).connect(AX.destination);o.start(s);o.stop(s+.65)})}
     if(kind==='yuck'){const o=AX.createOscillator(),g=AX.createGain();o.type='square';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(120,t+.45);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(AX.destination);o.start(t);o.stop(t+.5)}
   }catch(e){}
 }
-function face(s,anim){const m=$m();m.classList.remove('s-open','s-yuck','s-happy','chew','yuck','happy');void m.getBoundingClientRect();m.classList.add('s-'+s);if(anim)m.classList.add(anim)}
+function face(s,anim){const m=$m();m.classList.remove('s-open','s-yuck','s-happy','chew','yuck','happy','party');void m.getBoundingClientRect();m.classList.add('s-'+s);if(anim)m.classList.add(anim)}
 
 // ---- orders ----
 function pickFoods(n){return shuffle(FOOD).slice(0,n)}
@@ -186,9 +195,28 @@ function spit(e){
   if(!el.animate)return el.remove();
   el.animate([{transform:`translate(${x}px,${y}px) rotate(0)`},{transform:`translate(${x+dir*160}px,${y-120}px) rotate(${dir*200}deg)`,offset:.4},{transform:`translate(${x+dir*260}px,${y+260}px) rotate(${dir*400}deg)`,opacity:0}],{duration:900,easing:'ease-in'}).onfinish=()=>el.remove();
 }
+function confetti(){
+  const m=$m().getBoundingClientRect(),cx=m.left+m.width/2,cy=m.top+m.height*.45;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(let i=0;i<14;i++){const el=document.createElement('div');el.className='conf';el.textContent=['⭐','💜','🎉','✨'][i%4];document.body.appendChild(el);
+    const a=Math.PI*2*i/14,d=110+Math.random()*70;
+    if(!el.animate){el.remove();continue}
+    el.animate([{transform:`translate(${cx-15}px,${cy-15}px) scale(.4)`,opacity:1},{transform:`translate(${cx-15+Math.cos(a)*d}px,${cy-15+Math.sin(a)*d}px) scale(1.1) rotate(${Math.random()*180}deg)`,opacity:1,offset:.6},{transform:`translate(${cx-15+Math.cos(a)*d*1.2}px,${cy+40+Math.sin(a)*d}px) scale(.8)`,opacity:0}],{duration:1300,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>el.remove()}
+}
+// instant feedback on the pressed tile: green flash + count, or red flash
+function mark(btn,ok,count,n){
+  btn.classList.remove('tap-ok','tap-bad');void btn.offsetWidth;btn.classList.add(ok?'tap-ok':'tap-bad');
+  setTimeout(()=>btn.classList.remove('tap-ok','tap-bad'),500);
+  if(!ok)return;
+  let b=btn.querySelector('.badge');if(!b){b=document.createElement('span');b.className='badge';btn.appendChild(b)}
+  b.textContent=count+' / '+n;b.setAttribute('dir','ltr');
+  if(count>=n)btn.classList.add('good');
+}
 function feed(btn){
   if(G.lock)return;
   const o=G.o,f=FOOD.find(x=>x.e===btn.dataset.e),need=o.need.find(x=>x[0]===f),have=o.got.get(f)||0;
+  const ok=!!need&&have<need[1];
+  mark(btn,ok,have+1,need?need[1]:0);beep(ok);
   G.lock=true;
   fly(btn,f.e,()=>{
     G.lock=false;
@@ -207,9 +235,12 @@ function done(){
   if(perfect){G.right++;addStar();if(G.match)P.point(G.pid)}else G.wrong.push(o.text.replace(/!$/,''));
   G.size=Math.min(1.35,G.size+.06);
   const b=$m().querySelector('.body');b.style.setProperty('--s',G.size);
-  setTimeout(()=>{sfx('burp');face('happy','happy');b.style.transform=`scale(${G.size})`;
-    monsterSay(o.en?[[rnd(['Yummy! Thank you!','Burp! Delicious!']),'en-US']]:[[rnd(['ממממ! טעים! תודה!','בורררפ! סליחה… היה טעים!','יאמי! עוד!'])]]);
-    setTimeout(()=>{G.lock=false;G.i++;next()},2200)},400);
+  setTimeout(()=>{sfx('yay');face('happy','party');b.style.transform=`scale(${G.size})`;confetti();
+    const he=perfect?['כל הכבוד! בדיוק מה שרציתי!','וואו! הצלחת! אני כל כך שמחה!','יש! איזה כיף! בדיוק מה שביקשתי!','הידד! כל הכבוד!']:['כל הכבוד! הצלחת!','יופי! בסוף קיבלתי בדיוק מה שרציתי!'];
+    const en=perfect?['Great job! That is exactly what I wanted!','Hooray! You did it!','Wow! Amazing! Thank you!']:['Good job! You did it!'];
+    $('say').textContent=perfect?'כל הכבוד!':'הצלחת!';
+    monsterSay(o.en?[[rnd(en),'en-US',.8,1.05]]:[[rnd(he),'he-IL',.75,1.05]]);
+    setTimeout(()=>{G.lock=false;G.i++;next()},2600)},400);
 }
 function finish(){
   $('bar').style.width='100%';const mode=LV[lv].t;

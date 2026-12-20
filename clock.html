@@ -157,7 +157,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem('shaon')||'{}');S.to
 function save(){try{localStorage.setItem('shaon',JSON.stringify({total:S.total,best:S.best,lv:S.lv}))}catch(e){}}
 let ac;
 function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();(ok?[523,659,784]:[300,220]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+k*.11);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+k*.11+.25);o.connect(g).connect(ac.destination);o.start(ac.currentTime+k*.11);o.stop(ac.currentTime+k*.11+.3)})}catch(e){}}
-function talk(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function talk(t){if(window.VOICE)return VOICE.speak(Array.isArray(t)?t:[[t,'he-IL']]);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 
 const N=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'];
 const T={20:'עשרים',30:'שלושים',40:'ארבעים',50:'חמישים'};
