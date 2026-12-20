@@ -24,6 +24,9 @@
     if (cache[lang] && list.includes(cache[lang])) return cache[lang];
     const c = list.filter(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(two));
     if (!c.length) return null;
+    // English (and anything not Hebrew): keep the device's own first English voice — it was clear and friendly.
+    // Ranking by "quality" there picked weak male voices on some devices.
+    if (two !== 'he') return (cache[lang] = c[0]);
     const exact = c.filter(v => (v.lang || '').replace('_', '-').toLowerCase() === lang.toLowerCase());
     const pool = exact.length ? exact : c;
     return (cache[lang] = pool.slice().sort((a, b) => score(b) - score(a))[0]);
@@ -37,7 +40,7 @@
         if (!t) return;
         const lang = l || 'he-IL', u = new SpeechSynthesisUtterance(t);
         u.lang = lang;
-        u.rate = r || def.rate || (lang.startsWith('he') ? .95 : .9);
+        u.rate = r || def.rate || (lang.startsWith('he') ? .95 : .85);
         u.pitch = Math.min(1.5, Math.max(.6, p || def.pitch || 1));   // extreme pitch distorts Hebrew voices badly
         const v = best(lang); if (v) u.voice = v;
         speechSynthesis.speak(u);
