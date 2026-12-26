@@ -97,6 +97,7 @@ form.add .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   <button class="btn go-big" id="goBtn">מתחילים</button>
   <div class="lbl">על איזה צליל עובדים? <small style="font-weight:400">(לפי מה שהקלינאית ביקשה — אפשר כמה)</small></div>
   <div class="chips" id="sounds"></div>
+  <div id="lWrap" class="hide"><div class="lbl">ל — באיזו הברה? <small style="font-weight:400">(בלי בחירה = כל מילות ה-ל)</small></div><div class="chips" id="lsyl"></div></div>
   <div class="row2">
     <button class="sm" id="toWords">המילים וההקלטות</button>
     <button class="sm" id="toReport">סיכום לקלינאית</button>
@@ -162,7 +163,23 @@ const BASE=`כלב🐶 חתול🐱 פרה🐮 סוס🐴 תרנגול🐓 בר�
 עין👁️ אוזן👂 אף👃 פה👄 יד✋ רגל🦵 שן🦷 לשון👅
 אמא👩 אבא👨 תינוק👶 ילד👦 ילדה👧 סבא👴 סבתא👵 שוטר👮 ליצן🤡 כתר👑
 תוף🥁 גיטרה🎸 פסנתר🎹 חצוצרה🎺 מכשפה🧙 רובוט🤖 דינוזאור🦖 דרקון🐉
-לב❤️ לטאה🦎 לוויין🛰️ לילה🌃 נמלה🐜 מלון🍈 פלאפל🧆 פלפל🌶️ בייגל🥯 סלט🥗 מלח🧂 בלוט🌰 סל🧺 סולם🪜 דלי🪣 מנעול🔒 מזלג🍴 נעל👞 דגל🚩 גלשן🏄 גלגיליות🛼 עגלה🛒 מלך🤴 מלכה👸 מלאך👼 חייל💂 אוהל⛺ חלון🪟 מעלית🛗 מקלחת🚿 כדורסל🏀 באולינג🎳 גולף⛳ תלתן🍀 משולש🔺 עיגול⭕ כלב־ים🦭 פלמינגו🦩 קואלה🐨 גורילה🦍 לאמה🦙 תולעת🪱 גלובוס🌍 כוכב־לכת🪐 לוליפופ🍭 שלט🪧`;
+לב❤️ לטאה🦎 לוויין🛰️ לילה🌃 נמלה🐜 מלון🍈 פלאפל🧆 פלפל🌶️ בייגל🥯 סלט🥗 מלח🧂 בלוט🌰 סל🧺 סולם🪜 דלי🪣 מנעול🔒 מזלג🍴 נעל👞 דגל🚩 גלשן🏄 גלגיליות🛼 עגלה🛒 מלך🤴 מלכה👸 מלאך👼 חייל💂 אוהל⛺ חלון🪟 מעלית🛗 מקלחת🚿 כדורסל🏀 באולינג🎳 גולף⛳ תלתן🍀 משולש🔺 עיגול⭕ כלב־ים🦭 פלמינגו🦩 קואלה🐨 גורילה🦍 לאמה🦙 תולעת🪱 גלובוס🌍 כוכב־לכת🪐 לוליפופ🍭 שלט🪧
+לבה🌋 לחמנייה🥖 לשיר🎤 לטוס🛫 ללכת🚶 לחשוב🤔 לרוץ🏃 בלש🕵️ כלבלב🐕 כלה👰
+לביבה🥞 לצייר🎨 לבשל🍳 לנגן🎻 לחבק🤗 לנשק😘 לשחק🎲 לנפנף👋 לטפס🧗 לגו🧱
+לישון😴 לשחות🏊 לרקוד💃 לצחוק😂 לבכות😢 לכתוב✍️ לקרוא📚 לרכוב🚴 לבנות🏗️ לימונדה🍹 לשתות🧃 צלילה🤿
+לולב🌿 לוטרה🦦 לובסטר🦞 לולאה➰ לוח📋 לוליין🤹 שלום🕊️ חלום💭 סלון🛋️ שלושה3️⃣ אלופה🏆
+לראות👀 לבעוט🦶 לצעוק🗣️ לצבוע🖌️ לזרוק🤾 לימוזינה🚘 שליח🛵 חליפה🤵 סליחה🙏
+לונה־פארק🎡 שלולית💧 פלוס➕ חלוקה➗ בלונדיני👱`;
+// which syllable the (first) ל is in — for the clinician's ל work
+const LT={
+ la:'חילזון מלפפון חלב שוקולד צלחת שמלה נעליים אמבולנס לשון לוויין לילה נמלה פלאפל סלט מלח סולם עגלה מקלחת משולש פלמינגו קואלה גורילה לאמה תולעת לבה לחמנייה לשיר לטוס ללכת לחשוב לרוץ בלש כלבלב כלה',
+ le:'כלב עטלף לחם דלת טלפון טלוויזיה מצלמה שלג עלה ילד לב לטאה מזלג מלך כלב־ים כוכב־לכת שלט לביבה לצייר לבשל לנגן לחבק לנשק לשחק לנפנף לטפס לגו',
+ li:'לוויתן לימון גלידה ליצן דלי מעלית באולינג לישון לשחות לרקוד לצחוק לבכות לכתוב לקרוא לרכוב לבנות לימונדה לשתות צלילה לראות לבעוט לצעוק לצבוע לזרוק לימוזינה שליח חליפה סליחה',
+ lo:'בלון מלון בלוט חלון גלובוס לוליפופ לולב לוטרה לובסטר לולאה לוח לוליין שלום חלום סלון שלושה אלופה לונה־פארק שלולית פלוס חלוקה בלונדיני',
+ end:'חתול תרנגול פיל גמל דולפין שועל בצל חולצה מעיל טיל רגל ילדה פלפל בייגל סל מנעול נעל דגל גלשן גלגיליות מלכה מלאך חייל אוהל כדורסל גולף תלתן עיגול'
+};
+const LTAG={};for(const k in LT)LT[k].split(' ').forEach(w=>LTAG[w.replace('־',' ')]=k);
+const LSYL=[['la','לָ','לאמה'],['le','לֶ','לב'],['li','לִי','לימון'],['lo','לוֹ / לוּ','לוליפופ'],['end','ל סוגרת','דגל']];
 const seg=s=>[...new Intl.Segmenter('he',{granularity:'grapheme'}).segment(s)].map(x=>x.segment);
 const POOL=BASE.split(/\s+/).filter(Boolean).map(tok=>{
   const g=seg(tok);let i=g.findIndex(c=>!/[\u0590-\u05FF׳״־]/.test(c));
@@ -195,8 +212,9 @@ function pool(){
   const st=ST.get(),snd=st.sounds||[];
   const W=allWords();
   if(!snd.length)return W;
-  const letters=SOUNDS.filter(s=>snd.includes(s[0])).flat();
-  const f=W.filter(x=>letters.some(l=>x.w.includes(l)));
+  const ls=st.lsyl||[],useL=snd.includes('ל')&&ls.length;
+  const letters=SOUNDS.filter(s=>snd.includes(s[0])&&!(useL&&s[0]==='ל')).flat();
+  const f=W.filter(x=>letters.some(l=>x.w.includes(l))||(useL&&x.w.includes('ל')&&(!LTAG[x.w]||ls.includes(LTAG[x.w]))));
   return f.length?f:W;
 }
 // pick 50 for today: words not yet mastered first, then the rest; repeat if the pool is small
@@ -228,6 +246,8 @@ function menu(){
   $('stations').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i<curSt?'done':i===curSt&&d.idx<DAILY?'cur':''}">${i+1}</span>`).join('');
   $('goBtn').textContent=d.idx>=DAILY?'עוד סבב בונוס':d.idx?'ממשיכים':'מתחילים';
   const snd=st.sounds||[];
+  const ls=st.lsyl||[];$('lWrap').classList.toggle('hide',!snd.includes('ל'));
+  $('lsyl').innerHTML=LSYL.map(([k,t,ex])=>{const n=allWords().filter(x=>LTAG[x.w]===k).length;return `<button data-l="${k}" class="${ls.includes(k)?'on':''}">${t}<small>${ex} · ${n}</small></button>`}).join('');
   $('sounds').innerHTML=`<button data-s="" class="${snd.length?'':'on'}">כל<small>המילים</small></button>`+SOUNDS.map(s=>{const n=allWords().filter(x=>s.some(l=>x.w.includes(l))).length;return `<button data-s="${s[0]}" class="${snd.includes(s[0])?'on':''}">${s.join('/')}<small>${n} מילים</small></button>`}).join('');
   show('menu');
 }
@@ -235,11 +255,19 @@ $('sounds').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const st=ST.get();let s=st.sounds||[];
   if(!b.dataset.s)s=[];else s=s.includes(b.dataset.s)?s.filter(x=>x!==b.dataset.s):[...s,b.dataset.s];
-  st.sounds=s;
-  // re-plan the rest of today with the new sounds
-  const d=st.days[today()];if(d&&d.list){ST.set(st);const fresh=planToday();d.list=d.list.slice(0,d.idx).concat(fresh).slice(0,DAILY);}
-  ST.set(st);menu();
+  st.sounds=s;replan(st);
 });
+$('lsyl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const st=ST.get();let l=st.lsyl||[];l=l.includes(b.dataset.l)?l.filter(x=>x!==b.dataset.l):[...l,b.dataset.l];
+  st.lsyl=l;replan(st);
+});
+// re-plan the rest of today with the new choice
+function replan(st){
+  ST.set(st);const d=st.days[today()];
+  if(d&&d.list){const fresh=planToday().filter(id=>!d.list.slice(0,d.idx).includes(id));d.list=d.list.slice(0,d.idx).concat(fresh);while(d.list.length<DAILY)d.list=d.list.concat(fresh.length?fresh:planToday());d.list=d.list.slice(0,DAILY);ST.set(st)}
+  menu();
+}
 
 // ---------- practice ----------
 let cur=null,tries=0,bonus=false,stFirst=0;
@@ -399,10 +427,13 @@ function reportText(){
   const S=Object.entries(st.stats).map(([id,s])=>({w:(byId(id)||{}).w||'?',a:s.a,ok:s.ok,first:s.first||0})).filter(x=>x.a);
   const hard=S.filter(x=>x.first/x.a<.8).sort((a,b)=>a.first/a.a-b.first/b.a).slice(0,12);
   const easy=S.filter(x=>x.first/x.a>=.9&&x.a>=2).map(x=>x.w);
-  const snd=(st.sounds||[]).join(', ')||'כל המילים';
+  const ls=(st.lsyl||[]);
+  const snd=((st.sounds||[]).join(', ')||'כל המילים')+((st.sounds||[]).includes('ל')&&ls.length?` (ל: ${LSYL.filter(x=>ls.includes(x[0])).map(x=>x[1]).join(', ')})`:'');
+  const bySyl=LSYL.map(([k,t])=>{const xs=Object.entries(st.stats).filter(([id])=>LTAG[(byId(id)||{}).w]===k);const a=xs.reduce((n,[,v])=>n+v.a,0),f=xs.reduce((n,[,v])=>n+(v.first||0),0);return a?`${t} ${Math.round(100*f/a)}% (${a} ניסיונות)`:''}).filter(Boolean);
   return {days,last7,hard,easy,snd,name,text:[
     `סיכום תרגול מילים${name?' — '+name:''}`,
     `צלילים: ${snd}`,
+    bySyl.length?`ל לפי הברה — הצלחה בניסיון ראשון: ${bySyl.join(' · ')}`:'',
     `ימי תרגול בשבוע האחרון: ${last7.length} (${last7.reduce((a,[,d])=>a+d.idx,0)} מילים)`,
     ...last7.map(([k,d])=>`• ${k}: ${d.idx} מילים, ${d.firstOk||0} נאמרו נכון בניסיון הראשון`),
     hard.length?`מילים שעוד קשות (הצלחה בניסיון ראשון): ${hard.map(x=>`${x.w} ${Math.round(100*x.first/x.a)}%`).join(', ')}`:'',
