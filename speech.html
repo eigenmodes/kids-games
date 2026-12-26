@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מדברים בתמונות</title>
+<meta name="description" content="תרגול הגייה יומי: 50 מילים בתמונות, מבוגר מאשר כל מילה, מעקב לקלינאית התקשורת.">
+<meta property="og:title" content="מדברים בתמונות · משחקי לימוד">
+<meta property="og:description" content="תרגול הגייה יומי: 50 מילים בתמונות, עם מעקב לקלינאית התקשורת.">
+<meta property="og:image" content="https://eigenmodes.github.io/kids-games/icon-512.png">
+<meta property="og:url" content="https://eigenmodes.github.io/kids-games/speech.html">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3fa7e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Varela+Round&family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.today{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.today .big2{font:400 44px/1 'Secular One',Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.today p{margin:0;color:var(--ink2)}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.stations span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#e8f2fb;font:400 18px 'Secular One',Rubik;color:var(--ink2)}
+.stations span.done{background:#2f8f3c;color:#fff}
+.stations span.cur{box-shadow:inset 0 0 0 3px var(--tomato,#e8512f)}
+.go-big{width:100%;min-height:64px;font-size:24px!important}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row2 .sm{flex:1;min-width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:52px;min-height:48px;border-radius:12px;font:400 22px 'Secular One',Rubik;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.chips button small{display:block;font:400 11px Rubik;color:var(--ink2)}
+.chips .on{background:var(--ink,#13315c);color:#fff}
+.chips .on small{color:#fff}
+.lbl{font-weight:500;margin:16px 0 8px;color:var(--ink2)}
+
+/* practice */
+#practice{display:grid;gap:12px}
+.train{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:58px;direction:ltr;overflow:hidden}
+.car{flex:1 1 0;min-width:0;max-width:34px;height:30px;border-radius:6px 6px 4px 4px;background:#e8f2fb;display:grid;place-items:center;font-size:18px;position:relative}
+.car::before,.car::after{content:'';position:absolute;bottom:-7px;left:2px;width:8px;height:8px;border-radius:50%;background:#13315c}.car::before{left:auto;right:2px}
+.car.full{background:var(--lemon,#ffd84d)}
+.car.full.new{animation:hop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hop{40%{transform:translateY(-12px)}}
+.loco{font-size:44px;line-height:1;margin-right:2px}
+.pic{display:grid;place-items:center;min-height:220px}
+.pic .e{font-size:clamp(140px,38vw,200px);line-height:1}
+.pic img{max-width:100%;max-height:260px;border-radius:16px;object-fit:contain}
+.say{text-align:center;font:400 clamp(34px,9vw,48px)/1.1 'Secular One',Rubik,sans-serif;margin:0}
+.say.hide-w{visibility:hidden}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.judge button{min-height:84px;border-radius:16px;font:400 26px 'Secular One',Rubik,sans-serif;color:#fff}
+.judge .yes{background:#2f8f3c!important;color:#fff!important}
+.judge .again{background:#e07a1f!important;color:#fff!important}
+.helpers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.helpers button{min-height:52px;font-size:16px!important}
+.helpers button.rec{background:#ffe2d9!important}
+.parent{font-size:14px;color:var(--ink2);text-align:center;margin:0}
+.toast{text-align:center;font:400 24px 'Secular One',Rubik;min-height:32px;margin:0;color:#2f8f3c}
+.toast.try{color:#c2410c}
+
+/* station reward */
+#reward{overflow:hidden;text-align:center;display:grid;gap:12px;justify-items:center;padding-block:32px}
+#reward .ride{display:flex;gap:4px;font-size:30px;direction:ltr;animation:choo 2.4s ease-in-out}
+@keyframes choo{from{transform:translateX(-120vw)}to{transform:translateX(0)}}
+#reward h2{margin:0;font-size:32px}
+
+/* words, recordings, report */
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wi{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:10px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.wi .e{font-size:34px;grid-row:1/3}
+.wi img{width:44px;height:44px;object-fit:cover;border-radius:8px;grid-row:1/3}
+.wi b{font:400 19px 'Secular One',Rubik}
+.wi small{color:var(--ink2);font-size:13px}
+.wi .acts{grid-column:1/-1;display:flex;gap:6px}
+.wi .acts button{flex:1;min-height:44px;font-size:14px!important;padding:0 6px!important}
+.wi.has-rec{box-shadow:inset 0 0 0 2px #2f8f3c}
+form.add{display:grid;gap:8px;margin-bottom:16px;padding:12px;border-radius:14px;background:#fff6d4}
+form.add input[type=text]{min-height:52px;border-radius:12px;border:2px solid var(--line);padding:0 12px;font:400 18px Rubik}
+form.add .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rep table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rep th,.rep td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+.rep th{font-weight:500;color:var(--ink2);font-size:14px}
+.rep pre{white-space:pre-wrap;background:#f3f8fd;border-radius:12px;padding:12px;font:400 15px/1.6 Rubik;margin:12px 0}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="homeL">כל המשחקים</a><h1>מדברים בתמונות</h1><div class="stars" id="total">★ 0</div></header>
+<main>
+<section data-v="menu" class="card">
+  <div class="today"><span class="big2" id="tCount">0 / 50</span><p id="tLine">מילים היום</p></div>
+  <div class="stations" id="stations" aria-label="תחנות היום"></div>
+  <button class="btn go-big" id="goBtn">מתחילים</button>
+  <div class="lbl">על איזה צליל עובדים? <small style="font-weight:400">(לפי מה שהקלינאית ביקשה — אפשר כמה)</small></div>
+  <div class="chips" id="sounds"></div>
+  <div class="row2">
+    <button class="sm" id="toWords">המילים וההקלטות</button>
+    <button class="sm" id="toReport">סיכום לקלינאית</button>
+  </div>
+  <div class="tip">איך משחקים: מופיעה תמונה, הילד אומר את המילה, והמבוגר שלידו לוחץ "אמר יפה" או "עוד פעם". אם צריך עזרה, "איך אומרים?" משמיע את המילה. כדאי להקליט אותה בקול שלכם (במסך "המילים וההקלטות" או ישר מהתרגול), כי הקול הממוחשב בעברית לא מדויק מספיק בשביל תרגול הגייה. "אני מקליט" נותן לילד לשמוע את עצמו. 50 מילים ביום, ב-5 תחנות של 10.</div>
+</section>
+
+<section data-v="practice" id="practice" class="card hide">
+  <div class="top"><button class="sm" id="pBack">הפסקה</button><span class="parent" id="pProg"></span></div>
+  <div class="train" id="train" aria-hidden="true"></div>
+  <div class="pic" id="pic"></div>
+  <p class="say" id="word"></p>
+  <p class="toast" id="toast" aria-live="polite"></p>
+  <p class="parent">למבוגר: איך הוא אמר?</p>
+  <div class="judge"><button class="yes" id="yes">✓ אמר יפה</button><button class="again" id="again">↻ עוד פעם</button></div>
+  <div class="helpers">
+    <button class="sm" id="hear">🔊 איך אומרים?</button>
+    <button class="sm" id="selfRec">🎤 אני מקליט</button>
+    <button class="sm" id="skip">דילוג</button>
+  </div>
+  <div class="helpers" style="grid-template-columns:1fr 1fr">
+    <button class="sm" id="toggleWord">להסתיר את המילה</button>
+    <button class="sm rec" id="parentRec">הקלטת הקול שלי למילה</button>
+  </div>
+</section>
+
+<section data-v="reward" id="reward" class="card hide">
+  <div class="ride" id="ride"></div>
+  <h2 id="rT"></h2>
+  <p id="rP" style="margin:0;color:var(--ink2)"></p>
+  <div class="brow"><button class="btn" id="rNext">לתחנה הבאה</button><button class="btn alt" id="rMenu">מספיק להיום</button></div>
+</section>
+
+<section data-v="words" class="card hide">
+  <div class="top" style="margin-bottom:12px"><button class="sm" id="wBack">חזרה</button><h2 style="margin:0">המילים וההקלטות</h2><span></span></div>
+  <form class="add" id="addForm">
+    <b>מילה משלכם</b>
+    <input type="text" id="newWord" name="newWord" maxlength="20" placeholder="למשל: רותם, ספגטי, הגן שלי" autocomplete="off">
+    <div class="r"><label class="sm" style="display:inline-flex;align-items:center;cursor:pointer">תמונה מהטאבלט<input type="file" id="newPic" accept="image/*" hidden></label><span id="picName" style="color:var(--ink2);font-size:14px"></span><button class="btn" type="submit" style="margin-inline-start:auto">הוספה</button></div>
+  </form>
+  <p class="parent" id="recInfo"></p>
+  <div class="wlist" id="wlist"></div>
+</section>
+
+<section data-v="report" class="card hide rep">
+  <div class="top" style="margin-bottom:12px"><button class="sm" id="repBack">חזרה</button><h2 style="margin:0">סיכום לקלינאית</h2><span></span></div>
+  <div id="repBody"></div>
+  <button class="btn" id="copyRep">העתקת הסיכום</button>
+  <p class="parent" id="copyMsg" aria-live="polite"></p>
+</section>
+</main>
+<script src="players.js"></script>
+<script src="common.js"></script>
+<script>
+{
+// ---------- the word pool (Hebrew, picture) ----------
+const BASE=`כלב🐶 חתול🐱 פרה🐮 סוס🐴 תרנגול🐓 ברווז🦆 דג🐟 ציפור🐦 פיל🐘 אריה🦁 קוף🐒 נמר🐯 זברה🦓 ג׳ירפה🦒 גמל🐪 ארנב🐰 עכבר🐭 צב🐢 צפרדע🐸 נחש🐍 פרפר🦋 דבורה🐝 כבשה🐑 חזיר🐷 תנין🐊 לוויתן🐳 דולפין🐬 תמנון🐙 סרטן🦀 ינשוף🦉 פינגווין🐧 דוב🐻 שועל🦊 זאב🐺 קיפוד🦔 חילזון🐌 עז🐐 תוכי🦜 עטלף🦇 חיפושית🐞
+תפוח🍎 בננה🍌 ענבים🍇 תות🍓 אבטיח🍉 תפוז🍊 לימון🍋 אגס🍐 דובדבן🍒 אננס🍍 גזר🥕 עגבנייה🍅 מלפפון🥒 תירס🌽 פטרייה🍄 לחם🍞 גבינה🧀 ביצה🥚 חלב🥛 פיצה🍕 גלידה🍦 עוגה🎂 עוגייה🍪 סוכרייה🍬 שוקולד🍫 פופקורן🍿 דבש🍯 בצל🧅 תפוח־אדמה🥔 אורז🍚
+בית🏠 דלת🚪 כיסא🪑 מיטה🛏️ מנורה💡 שעון⏰ טלפון📱 מחשב💻 טלוויזיה📺 ספר📖 עיפרון✏️ מספריים✂️ מפתח🔑 כוס🥤 צלחת🍽️ כף🥄 כדור⚽ בלון🎈 דובי🧸 מתנה🎁 מטרייה☂️ תיק🎒 משקפיים👓 מברשת🪥 סבון🧼 אמבטיה🛁 נר🕯️ מצלמה📷 מכתב✉️ פעמון🔔
+חולצה👕 מכנסיים👖 שמלה👗 נעליים👟 גרביים🧦 כובע🧢 כפפות🧤 צעיף🧣 מעיל🧥 מגפיים👢
+מכונית🚗 אוטובוס🚌 רכבת🚂 מטוס✈️ אופניים🚲 אופנוע🏍️ משאית🚚 סירה⛵ ספינה🚢 מסוק🚁 טיל🚀 טרקטור🚜 אמבולנס🚑 כבאית🚒 רמזור🚦
+שמש☀️ ירח🌙 כוכב⭐ ענן☁️ גשם🌧️ שלג❄️ קשת🌈 עץ🌳 פרח🌸 עלה🍃 הר⛰️ ים🌊 אש🔥 קקטוס🌵 אבן🪨
+עין👁️ אוזן👂 אף👃 פה👄 יד✋ רגל🦵 שן🦷 לשון👅
+אמא👩 אבא👨 תינוק👶 ילד👦 ילדה👧 סבא👴 סבתא👵 שוטר👮 ליצן🤡 כתר👑
+תוף🥁 גיטרה🎸 פסנתר🎹 חצוצרה🎺 מכשפה🧙 רובוט🤖 דינוזאור🦖 דרקון🐉`;
+const seg=s=>[...new Intl.Segmenter('he',{granularity:'grapheme'}).segment(s)].map(x=>x.segment);
+const POOL=BASE.split(/\s+/).filter(Boolean).map(tok=>{
+  const g=seg(tok);let i=g.findIndex(c=>!/[\u0590-\u05FF׳״־]/.test(c));
+  return {id:'b:'+tok.slice(0,tok.length),w:g.slice(0,i).join('').replace('־',' '),e:g.slice(i).join('')};
+});
+const SOUNDS=[['ר'],['ל'],['ש'],['ס'],['ז'],['צ'],['כ','ק'],['ג'],['ח'],['ת','ט'],['ב','ו'],['פ'],['מ'],['נ']];
+const DAILY=50,STATION=10;
+
+// ---------- storage ----------
+const pid=()=>P.soloPid()||'guest';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const ST={
+  get(){return KS.get('speech:'+pid(),{stats:{},days:{},sounds:[],showWord:true})},
+  set(v){KS.set('speech:'+pid(),v)}
+};
+const CUSTOM={get:()=>KS.get('speechCustom',[]),set:v=>KS.set('speechCustom',v)};
+// IndexedDB for recordings and photos
+let dbP=null;
+function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{try{const r=indexedDB.open('speechKit',1);r.onupgradeneeded=()=>{r.result.createObjectStore('rec');r.result.createObjectStore('img')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbP}
+async function idb(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store),q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+const getRec=id=>idb('rec','readonly',s=>s.get(id)).catch(()=>null);
+const putRec=(id,b)=>idb('rec','readwrite',s=>s.put(b,id));
+const delRec=id=>idb('rec','readwrite',s=>s.delete(id));
+const recKeys=()=>idb('rec','readonly',s=>s.getAllKeys()).catch(()=>[]);
+const getImg=id=>idb('img','readonly',s=>s.get(id)).catch(()=>null);
+const putImg=(id,b)=>idb('img','readwrite',s=>s.put(b,id));
+
+const allWords=()=>[...POOL,...CUSTOM.get()];
+function pool(){
+  const st=ST.get(),snd=st.sounds||[];
+  const W=allWords();
+  if(!snd.length)return W;
+  const letters=SOUNDS.filter(s=>snd.includes(s[0])).flat();
+  const f=W.filter(x=>letters.some(l=>x.w.includes(l)));
+  return f.length?f:W;
+}
+// pick 50 for today: words not yet mastered first, then the rest; repeat if the pool is small
+function planToday(){
+  const st=ST.get(),S=st.stats,p=shuffle(pool());
+  const score=x=>{const s=S[x.id]||{a:0,ok:0};return s.a?s.ok/s.a:-1};  // never tried = most urgent
+  p.sort((a,b)=>score(a)-score(b));
+  const weak=p.filter(x=>score(x)<.8),strong=p.filter(x=>score(x)>=.8);
+  let list=[...shuffle(weak.slice(0,35)),...shuffle([...weak.slice(35),...strong]).slice(0,DAILY)].slice(0,DAILY);
+  while(list.length<DAILY)list=list.concat(shuffle(p)).slice(0,DAILY);
+  return shuffle(list).map(x=>x.id);
+}
+function day(){
+  const st=ST.get(),k=today();
+  if(!st.days[k]||!st.days[k].list){st.days[k]={list:planToday(),idx:0,ok:0,firstOk:0};
+    // keep 30 days
+    const ks=Object.keys(st.days).sort((a,b)=>new Date(a)-new Date(b));while(ks.length>30)delete st.days[ks.shift()];
+    ST.set(st)}
+  return ST.get().days[k];
+}
+const byId=id=>allWords().find(x=>x.id===id);
+
+// ---------- menu ----------
+function menu(){
+  const d=day(),st=ST.get();
+  $('tCount').textContent=`${d.idx} / ${DAILY}`;
+  $('tLine').textContent=d.idx>=DAILY?'סיימתם את התרגול של היום — כל הכבוד':d.idx?'מילים היום — אפשר להמשיך מאותו מקום':'מילים היום';
+  const curSt=Math.floor(d.idx/STATION);
+  $('stations').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i<curSt?'done':i===curSt&&d.idx<DAILY?'cur':''}">${i+1}</span>`).join('');
+  $('goBtn').textContent=d.idx>=DAILY?'עוד סבב בונוס':d.idx?'ממשיכים':'מתחילים';
+  const snd=st.sounds||[];
+  $('sounds').innerHTML=`<button data-s="" class="${snd.length?'':'on'}">כל<small>המילים</small></button>`+SOUNDS.map(s=>{const n=allWords().filter(x=>s.some(l=>x.w.includes(l))).length;return `<button data-s="${s[0]}" class="${snd.includes(s[0])?'on':''}">${s.join('/')}<small>${n} מילים</small></button>`}).join('');
+  show('menu');
+}
+$('sounds').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const st=ST.get();let s=st.sounds||[];
+  if(!b.dataset.s)s=[];else s=s.includes(b.dataset.s)?s.filter(x=>x!==b.dataset.s):[...s,b.dataset.s];
+  st.sounds=s;
+  // re-plan the rest of today with the new sounds
+  const d=st.days[today()];if(d&&d.list){ST.set(st);const fresh=planToday();d.list=d.list.slice(0,d.idx).concat(fresh).slice(0,DAILY);}
+  ST.set(st);menu();
+});
+
+// ---------- practice ----------
+let cur=null,tries=0,bonus=false,stFirst=0;
+function startPractice(){
+  const d=day();bonus=d.idx>=DAILY;
+  if(bonus){const st=ST.get();st.days[today()].bonus=planToday().slice(0,STATION);st.days[today()].bonusIdx=0;ST.set(st)}
+  stFirst=0;
+  P.activePid=P.soloPid();
+  show('practice');next();
+}
+function list(){const d=day();return bonus?(ST.get().days[today()].bonus||[]):d.list}
+function pos(){const d=day();return bonus?(d.bonusIdx||0):d.idx}
+async function next(){
+  const L=list(),i=pos();
+  if(bonus&&i>=L.length){return reward(true)}
+  if(!bonus&&i>=DAILY)return menu();
+  cur=byId(L[i])||byId(L[(i+1)%L.length]);tries=0;
+  const inSt=i%STATION;
+  $('pProg').textContent=bonus?`בונוס · ${i+1} / ${L.length}`:`תחנה ${Math.floor(i/STATION)+1} מתוך 5 · היום ${i}/${DAILY}`;
+  drawTrain(inSt);
+  const pic=$('pic');pic.innerHTML='';
+  if(cur.img){const b=await getImg(cur.id);if(b){const im=new Image();im.alt=cur.w;im.src=URL.createObjectURL(b);pic.appendChild(im)}else pic.innerHTML=`<span class="e">🖼️</span>`}
+  else pic.innerHTML=`<span class="e" role="img" aria-label="${esc(cur.w)}">${cur.e}</span>`;
+  const st=ST.get();
+  $('word').textContent=cur.w;$('word').classList.toggle('hide-w',!st.showWord);
+  $('toggleWord').textContent=st.showWord?'להסתיר את המילה':'להציג את המילה';
+  $('toast').textContent='';$('toast').className='toast';
+  const has=await getRec(cur.id);$('parentRec').textContent=has?'להקליט שוב את הקול שלי':'הקלטת הקול שלי למילה';
+  $('yes').disabled=$('again').disabled=false;
+}
+function drawTrain(n,fresh){
+  $('train').innerHTML='<span class="loco">🚂</span>'+Array.from({length:STATION},(_,k)=>`<span class="car${k<n?' full':''}${fresh&&k===n-1?' new':''}">${k<n&&cur&&k===n-1&&fresh?cur.e||'⭐':k<n?'⭐':''}</span>`).join('');
+}
+function bump(ok){
+  const st=ST.get(),s=st.stats[cur.id]||{a:0,ok:0,first:0,last:0};
+  s.a++;if(ok){s.ok++;if(!tries)s.first++}s.last=Date.now();st.stats[cur.id]=s;
+  const d=st.days[today()];
+  if(ok&&!bonus){d.ok=(d.ok||0)+1;if(!tries)d.firstOk=(d.firstOk||0)+1}
+  ST.set(st);
+}
+$('yes').addEventListener('click',()=>{
+  if(!cur)return;$('yes').disabled=$('again').disabled=true;
+  bump(true);if(!tries){addStar();stFirst++}beep(true);
+  const praise=rnd(['כל הכבוד!','יופי!','מצוין!','אלוף!','נהדר!']);
+  $('toast').textContent=praise;$('toast').className='toast';
+  talk([[praise,'he-IL',1.2,1]]);
+  const st=ST.get(),d=st.days[today()];
+  if(bonus)d.bonusIdx=(d.bonusIdx||0)+1;else d.idx++;
+  ST.set(st);
+  const i=pos(),inSt=bonus?i:(i%STATION||STATION);
+  drawTrain(Math.min(inSt,STATION),true);
+  setTimeout(()=>{if(!bonus&&i%STATION===0)reward(false);else next()},1200);
+});
+$('again').addEventListener('click',()=>{
+  if(!cur)return;tries++;bump(false);
+  $('toast').textContent=tries>=3?'אפשר לשמוע איך אומרים ולנסות שוב':'עוד ניסיון — אתה יכול!';$('toast').className='toast try';
+  if(tries>=2)playModel();
+});
+$('skip').addEventListener('click',()=>{
+  const st=ST.get(),d=st.days[today()];
+  // a skipped word moves to the end of today's list instead of being lost
+  if(bonus)d.bonusIdx=(d.bonusIdx||0)+1;else{const id=d.list.splice(d.idx,1)[0];d.list.push(id)}
+  ST.set(st);next();
+});
+$('toggleWord').addEventListener('click',()=>{const st=ST.get();st.showWord=!st.showWord;ST.set(st);$('word').classList.toggle('hide-w',!st.showWord);$('toggleWord').textContent=st.showWord?'להסתיר את המילה':'להציג את המילה'});
+async function playModel(){
+  const b=await getRec(cur.id);
+  if(b){try{const a=new Audio(URL.createObjectURL(b));await a.play();return}catch(e){}}
+  talk([[cur.w,'he-IL',1,.8]]);
+}
+$('hear').addEventListener('click',playModel);
+$('pBack').addEventListener('click',menu);
+
+// ---------- recording ----------
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+async function record(ms){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  return new Promise(res=>{
+    const r=new MediaRecorder(stream),parts=[];
+    r.ondataavailable=e=>e.data.size&&parts.push(e.data);
+    r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());res(new Blob(parts,{type:r.mimeType||'audio/mp4'}))};
+    r.start();setTimeout(()=>r.state!=='inactive'&&r.stop(),ms);
+  });
+}
+async function recFlow(btn,ms,label){
+  if(!canRec){$('toast').textContent='הטאבלט הזה לא מאפשר הקלטה כאן';return null}
+  const old=btn.textContent;btn.disabled=true;
+  try{
+    let left=Math.round(ms/1000);btn.textContent=`${label} ${left}…`;
+    const t=setInterval(()=>{left--;if(left>0)btn.textContent=`${label} ${left}…`},1000);
+    const b=await record(ms);clearInterval(t);return b;
+  }catch(e){$('toast').textContent='צריך לאשר גישה למיקרופון';$('toast').className='toast try';return null}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+$('selfRec').addEventListener('click',async()=>{
+  const b=await recFlow($('selfRec'),2500,'מקליט');
+  if(b){try{await new Audio(URL.createObjectURL(b)).play();$('toast').textContent='ככה זה נשמע';$('toast').className='toast'}catch(e){}}
+});
+$('parentRec').addEventListener('click',async()=>{
+  const b=await recFlow($('parentRec'),2500,'אומרים עכשיו');
+  if(b){await putRec(cur.id,b);$('parentRec').textContent='להקליט שוב את הקול שלי';$('toast').textContent='ההקלטה נשמרה';$('toast').className='toast'}
+});
+if(!canRec){$('selfRec').classList.add('hide');$('parentRec').classList.add('hide')}
+
+// ---------- station reward ----------
+function reward(isBonus){
+  const d=day(),stNo=Math.floor((d.idx-1)/STATION)+1,done=d.idx>=DAILY;
+  const L=list(),from=isBonus?0:d.idx-STATION;
+  $('ride').innerHTML='🚂'+L.slice(from,from+STATION).map(id=>`<span>${(byId(id)||{}).e||'⭐'}</span>`).join('');
+  $('rT').textContent=isBonus?'סבב בונוס הושלם!':done?'סיימת את כל 50 המילים של היום!':`תחנה ${stNo} הושלמה!`;
+  $('rP').textContent=isBonus?'':done?'הרכבת הגיעה לסוף המסלול. נתראה מחר':`נשארו עוד ${DAILY-d.idx} מילים להיום`;
+  $('rNext').classList.toggle('hide',done||isBonus);
+  try{beep(true);setTimeout(()=>beep(true),350)}catch(e){}
+  talk([[isBonus?'כל הכבוד!':done?'וואו! סיימת את כל המילים של היום! כל הכבוד!':`תחנה ${stNo}! כל הכבוד!`,'he-IL',1.15,1]]);
+  if(!isBonus)P.record({game:'מדברים בתמונות',mode:`תחנה ${stNo}`,key:'speech',right:countStationOk(),total:STATION,stars:0});
+  show('reward');
+}
+function countStationOk(){const n=stFirst;stFirst=0;return n}
+$('rNext').addEventListener('click',()=>{show('practice');next()});
+$('rMenu').addEventListener('click',menu);
+
+// ---------- words & recordings ----------
+let newPicFile=null;
+async function words(){
+  const keys=new Set(await recKeys()),st=ST.get();
+  $('recInfo').textContent=canRec?`${keys.size} מילים מוקלטות בקול שלכם. "הקלטה" שומרת את המילה בקול שלכם ל"איך אומרים?".`:'הקלטה לא זמינה בדפדפן הזה — "איך אומרים?" ישתמש בקול של הטאבלט.';
+  const W=allWords();
+  const thumbs={};
+  for(const x of W.filter(x=>x.img)){const b=await getImg(x.id);if(b)thumbs[x.id]=URL.createObjectURL(b)}
+  $('wlist').innerHTML=W.map(x=>{const s=st.stats[x.id];const pct=s&&s.a?Math.round(100*s.ok/s.a)+'%':'—';
+    return `<div class="wi${keys.has(x.id)?' has-rec':''}">${x.img?`<img src="${thumbs[x.id]||''}" alt="">`:`<span class="e">${x.e}</span>`}<b>${esc(x.w)}</b><small>הצלחה ${pct}${keys.has(x.id)?' · מוקלט':''}</small>
+    <div class="acts">${canRec?`<button class="sm" data-rec="${esc(x.id)}">הקלטה</button>`:''}<button class="sm" data-play="${esc(x.id)}">השמעה</button>${x.id.startsWith('c:')?`<button class="sm" data-del="${esc(x.id)}">מחיקה</button>`:''}</div></div>`}).join('');
+  show('words');
+}
+$('wlist').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play){cur=byId(b.dataset.play);playModel()}
+  if(b.dataset.rec){const blob=await recFlow(b,2500,'אומרים');if(blob){await putRec(b.dataset.rec,blob);words()}}
+  if(b.dataset.del){CUSTOM.set(CUSTOM.get().filter(x=>x.id!==b.dataset.del));await delRec(b.dataset.del);words()}
+});
+$('newPic').addEventListener('change',e=>{newPicFile=e.target.files[0]||null;$('picName').textContent=newPicFile?newPicFile.name:''});
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();const w=$('newWord').value.trim();if(!w)return;
+  const id='c:'+Date.now().toString(36);const item={id,w,e:'⭐'};
+  if(newPicFile){item.img=1;await putImg(id,newPicFile)}
+  CUSTOM.set([...CUSTOM.get(),item]);$('newWord').value='';newPicFile=null;$('picName').textContent='';$('newPic').value='';
+  words();
+});
+$('toWords').addEventListener('click',words);
+$('wBack').addEventListener('click',menu);
+
+// ---------- report for the clinician ----------
+function reportText(){
+  const st=ST.get(),p=P.get(P.soloPid()),name=p?p.name:'';
+  const days=Object.entries(st.days).filter(([k,d])=>d.idx).sort((a,b)=>new Date(b[0])-new Date(a[0]));
+  const last7=days.filter(([k])=>Date.now()-new Date(k)<7*864e5);
+  const S=Object.entries(st.stats).map(([id,s])=>({w:(byId(id)||{}).w||'?',a:s.a,ok:s.ok,first:s.first||0})).filter(x=>x.a);
+  const hard=S.filter(x=>x.first/x.a<.8).sort((a,b)=>a.first/a.a-b.first/b.a).slice(0,12);
+  const easy=S.filter(x=>x.first/x.a>=.9&&x.a>=2).map(x=>x.w);
+  const snd=(st.sounds||[]).join(', ')||'כל המילים';
+  return {days,last7,hard,easy,snd,name,text:[
+    `סיכום תרגול מילים${name?' — '+name:''}`,
+    `צלילים: ${snd}`,
+    `ימי תרגול בשבוע האחרון: ${last7.length} (${last7.reduce((a,[,d])=>a+d.idx,0)} מילים)`,
+    ...last7.map(([k,d])=>`• ${k}: ${d.idx} מילים, ${d.firstOk||0} נאמרו נכון בניסיון הראשון`),
+    hard.length?`מילים שעוד קשות (הצלחה בניסיון ראשון): ${hard.map(x=>`${x.w} ${Math.round(100*x.first/x.a)}%`).join(', ')}`:'',
+    easy.length?`מילים שכבר יושבות טוב: ${easy.slice(0,20).join(', ')}`:''
+  ].filter(Boolean).join('\n')};
+}
+function report(){
+  const r=reportText();
+  $('repBody').innerHTML=`<table><thead><tr><th>תאריך</th><th>מילים</th><th>נכון בניסיון ראשון</th></tr></thead><tbody>${r.days.slice(0,14).map(([k,d])=>`<tr><td>${k}</td><td>${d.idx}</td><td>${d.firstOk||0}</td></tr>`).join('')||'<tr><td colspan="3">עוד אין תרגול</td></tr>'}</tbody></table>
+  ${r.hard.length?`<p class="lbl">מילים שעוד קשות</p><p>${r.hard.map(x=>`${esc(x.w)} <small style="color:var(--ink2)">${Math.round(100*x.first/x.a)}%</small>`).join(' · ')}</p>`:''}
+  <pre id="repText">${esc(r.text)}</pre>`;
+  $('copyMsg').textContent='';show('report');
+}
+$('copyRep').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText().text);$('copyMsg').textContent='הועתק — אפשר להדביק בוואטסאפ לקלינאית'}catch(e){$('copyMsg').textContent='לא הצלחתי להעתיק — אפשר לסמן את הטקסט ולהעתיק ידנית'}});
+$('toReport').addEventListener('click',report);
+$('repBack').addEventListener('click',menu);
+
+$('goBtn').addEventListener('click',startPractice);
+// redraw the menu once the player is chosen (stats are per child)
+let lastPid=null;
+const _paint=P.paint;P.paint=function(){_paint.apply(P,arguments);const now=P.soloPid();if(lastPid!==null&&now!==lastPid){lastPid=now;menu()}};
+menu();lastPid=P.soloPid()||'';
+}
+</script>
+<link rel="stylesheet" href="paper.css">
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
